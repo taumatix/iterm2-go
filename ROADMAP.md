@@ -7,7 +7,7 @@ there is a reason to say otherwise.
 
 Nothing in this library has ever talked to iTerm2. The suite drives `internal/fakeiterm`, whose
 expectations were written from `api.proto` and iTerm2's source by the same author as the client —
-so it proves self-consistency, not agreement. `TestLive` exists and is written; it has never run.
+so it shows self-consistency only. `TestLive` exists and is written; it has never run.
 
 It is blocked on two things a human at the machine must do:
 

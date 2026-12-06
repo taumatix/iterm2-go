@@ -1,7 +1,7 @@
 # Upstream
 
 This library speaks iTerm2's API, and the wire format is iTerm2's to change. `proto/api.proto`
-is a **byte-identical copy of iTerm2's own file**, and `apipb/` is generated from it. This file
+is a byte-identical copy of iTerm2's own file, and `apipb/` is generated from it. This file
 says which version it was copied from and when that was last checked, so you can judge how
 current the port is before depending on it.
 
@@ -50,21 +50,20 @@ without CI noticing.
 
 ## What is and is not verified
 
-**Verified on 2026-09-27.** `proto/api.proto` is byte-identical to upstream at the pinned commit:
+Verified on 2026-09-27. `proto/api.proto` is byte-identical to upstream at the pinned commit:
 both sides hash to `e6c7fb443038d5e52b1721f9c151a4c53ba242986f8a391ecd2661349094f958`. The pinned
 commit was the newest one touching `proto/api.proto` at that date.
 
-**Not verified: that this library talks to iTerm2 at all.** Every test drives
+Not verified: that this library talks to iTerm2 at all. Every test drives
 `internal/fakeiterm`, which implements the protocol as read from `api.proto` and iTerm2's source —
 a real unix socket, a real WebSocket upgrade, real protobuf, and the same header checks iTerm2
 makes. That proves the client is self-consistent and catches framing, id-matching and
 notification-routing faults. It cannot prove iTerm2 agrees, because the expectations on both sides
 were written by the same author from the same documents.
 
-`TestLive` is the test that would close that gap, and it has never run green. This host has
-**Enable Python API switched off** (no socket at
-`~/Library/Application Support/iTerm2/private/socket`) and its shell is **denied Apple Events**
-(`osascript` reports iTerm2 not running, and `System Events` fails with `-10810`, while iTerm2 is
+`TestLive` would close that gap, and it has never run green. This host has Enable Python API
+switched off (no socket at `~/Library/Application Support/iTerm2/private/socket`) and its shell
+is denied Apple Events (`osascript` reports iTerm2 not running, and `System Events` fails with `-10810`, while iTerm2 is
 plainly running). Both need a human at the machine. Until then, treat the connection layer as
 unverified against the real application, and read `ROADMAP.md` entry 1.
 

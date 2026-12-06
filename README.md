@@ -235,15 +235,13 @@ be allowed to send Apple Events to iTerm2, so macOS may ask the user once.
 
 The hand-written surface covers the session hierarchy, sending text, creating tabs and splits,
 closing things, variables and notifications. Everything else iTerm2 can do — profiles, screen
-contents, transactions, registering a toolbelt tool — goes through `Conn.Do`:
+contents, transactions — goes through `Conn.Do`. This reads the screen of a session:
 
 ```go
 resp, err := conn.Do(ctx, &apipb.ClientOriginatedMessage{
-	Submessage: &apipb.ClientOriginatedMessage_RegisterToolRequest{
-		RegisterToolRequest: &apipb.RegisterToolRequest{
-			Name:       proto.String("My Tool"),
-			Identifier: proto.String("com.example.mytool"),
-			URL:        proto.String("http://localhost:8080/"),
+	Submessage: &apipb.ClientOriginatedMessage_GetBufferRequest{
+		GetBufferRequest: &apipb.GetBufferRequest{
+			Session: proto.String(sessionID),
 		},
 	},
 })

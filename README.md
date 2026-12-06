@@ -7,10 +7,10 @@ WebSocket. No Python, no bundled runtime, no script installed into iTerm2's scri
 [![CI](https://github.com/taumatix/iterm2-go/actions/workflows/ci.yml/badge.svg)](https://github.com/taumatix/iterm2-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/taumatix/iterm2-go.svg)](https://pkg.go.dev/github.com/taumatix/iterm2-go)
 
-> **Read [UPSTREAM.md](UPSTREAM.md) before depending on this.** The protocol definition is
-> pinned and verified byte-identical to iTerm2's own. The *connection* to a real iTerm2 is
-> **not yet verified by any automated run** — every test drives a fake that implements the
-> protocol as read from iTerm2's source. See [what is and is not verified](UPSTREAM.md#what-is-and-is-not-verified).
+> Read [UPSTREAM.md](UPSTREAM.md) before depending on this. The protocol definition is pinned
+> and byte-identical to iTerm2's own. No automated run has connected this library to a real
+> iTerm2: every test drives a fake that implements the protocol as read from iTerm2's source.
+> See [what is and is not verified](UPSTREAM.md#what-is-and-is-not-verified).
 >
 > **Upstream note (2026-11-13):** iTerm2's `api.proto` has since moved to protocol 1.23 — additive
 > only (floating panes, context-menu `submenu` / `visible_when`). It is a small sync, queued as
@@ -269,9 +269,9 @@ go test -race ./...
 ITERM2_LIVE=1 go test -run TestLive ./...   # against your real iTerm2: opens and closes a tab
 ```
 
-The suite runs against `internal/fakeiterm`, which is not a mock of this package's internals: it
-listens on a real unix socket, performs a real WebSocket upgrade, checks the same handshake
-headers iTerm2 checks, and exchanges real protobuf. That is why it can run on Linux in CI.
+The suite runs against `internal/fakeiterm`. It listens on a real unix socket, performs a real
+WebSocket upgrade, checks the same handshake headers iTerm2 checks, and exchanges real protobuf,
+so it runs on Linux in CI.
 
 What it cannot prove is that iTerm2 agrees with it, since both sides were written from the same
 documents by the same author. `TestLive` is the test that closes that gap and it has never run
@@ -287,10 +287,10 @@ digest can be checked.
 
 ## License
 
-**[GPL-2.0-or-later](LICENSE)** — copyleft. Linking this library into your program brings the
-GPL's obligations with it, so read the licence before depending on it.
+[GPL-2.0-or-later](LICENSE), a copyleft licence. Linking this library into your program brings
+the GPL's obligations with it, so read the licence before depending on it.
 
-This is not a preference; it follows from what the library is. `proto/api.proto` is copied
+The licence follows from what the library is. `proto/api.proto` is copied
 verbatim from iTerm2, which is GPL-2.0, and iTerm2's own client bindings — the
 [`iterm2` Python package](https://pypi.org/project/iterm2/), the direct equivalent of this
 library — are published as **GPLv2+**. Relicensing a copy of someone else's protocol definition

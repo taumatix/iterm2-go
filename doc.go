@@ -43,8 +43,8 @@
 //
 // Everything else iTerm2 can do is reachable through [Conn.Do], which sends one
 // ClientOriginatedMessage from the apipb package and returns its response. That
-// includes profiles, the screen contents, transactions, registering a toolbelt
-// tool and the rest of api.proto. apipb is generated from iTerm2's api.proto and
+// includes profiles, the screen contents, transactions and the rest of
+// api.proto. apipb is generated from iTerm2's api.proto and
 // tracks it: UPSTREAM.md records the commit it came from, what is verified, and
 // what is not.
 //

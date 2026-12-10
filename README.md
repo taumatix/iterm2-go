@@ -14,9 +14,9 @@ Documentation: <https://iterm2-go.taumatix.dev>
 > iTerm2: every test drives a fake that implements the protocol as read from iTerm2's source.
 > See [what is and is not verified](UPSTREAM.md#what-is-and-is-not-verified).
 >
-> **Upstream note (2026-11-13):** iTerm2's `api.proto` has since moved to protocol 1.23 — additive
-> only (floating panes, context-menu `submenu` / `visible_when`). It is a small sync, queued as
-> [ROADMAP entry 6](ROADMAP.md); until then those fields are absent from this library.
+> **Upstream note (2026-12-10):** iTerm2's `api.proto` has moved past the pinned copy: floating
+> panes, context-menu `submenu` / `visible_when`, nested tab groups and creating sessions by profile
+> GUID. Those fields are absent from this library until [ROADMAP entries 6 and 6a](ROADMAP.md).
 
 ## Install
 
@@ -24,7 +24,7 @@ Documentation: <https://iterm2-go.taumatix.dev>
 go get github.com/taumatix/iterm2-go@v0.9.0
 ```
 
-Requires Go 1.27 or newer, macOS, and iTerm2 with the API enabled in
+Requires Go 1.27.1 or newer, macOS, and iTerm2 with the API enabled in
 **Settings → General → Magic → Enable Python API**. The setting's name says Python; it governs
 the socket, not the language.
 
@@ -243,7 +243,8 @@ contents, transactions — goes through `Conn.Do`. This reads the screen of a se
 resp, err := conn.Do(ctx, &apipb.ClientOriginatedMessage{
 	Submessage: &apipb.ClientOriginatedMessage_GetBufferRequest{
 		GetBufferRequest: &apipb.GetBufferRequest{
-			Session: proto.String(sessionID),
+			Session:   proto.String(sessionID),
+			LineRange: &apipb.LineRange{ScreenContentsOnly: proto.Bool(true)},
 		},
 	},
 })
@@ -256,10 +257,13 @@ without waiting for a typed wrapper here.
 
 | Error | Means |
 |---|---|
-| `ErrUnauthorized` | iTerm2 refused the handshake: the API is off, or the cookie was already spent. Cookies are single use. |
+| `ErrUnauthorized` | iTerm2 refused the handshake, for instance because the cookie was already spent. Cookies are single use. |
 | `ErrClosed` | The connection is gone, whether through `Close` or because iTerm2 quit. After a drop the error wraps `ErrClosed` and carries the cause, so `errors.Is(err, ErrClosed)` holds either way. |
-| `*APIError` | iTerm2 could not parse the request, or answered with something this package cannot read. |
+| `*APIError` | iTerm2 could not parse the request or answered with something this package cannot read, or the package refused the arguments before sending, such as an empty session id. |
 | `*StatusError` | A well-formed request iTerm2 declined. `Status` carries `api.proto`'s own spelling, so it can be looked up there. |
+
+With the API switched off there is no socket, so `Connect` tries the legacy TCP port and fails with
+a handshake error that is not `ErrUnauthorized`.
 
 ## Testing
 

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows, tabs and panes | iterm2-go</title>
+  <meta name="description" content="List, create, split, type into, activate and close sessions, and read variables and screen contents.">
+  <link rel="canonical" href="https://iterm2-go.taumatix.dev/control/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-go: a Go client for the iTerm2 API">
+  <meta property="og:description" content="Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-go.taumatix.dev/control/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-go <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/reference/">Reference</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-go">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/control/" aria-current="page">Windows, tabs and panes</a></li>
+        <li><a href="/events/">Notifications and reconnecting</a></li>
+        <li><a href="/extend/">Add to iTerm2</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        <li><a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Windows, tabs and panes</h1>
+    <nav class="toc" aria-label="On this page"><a href="#list-what-is-open">List what is open</a><a href="#see-how-panes-are-arranged">See how panes are arranged</a><a href="#create-split-and-activate">Create, split and activate</a><a href="#type-into-a-session">Type into a session</a><a href="#close">Close</a><a href="#variables">Variables</a><a href="#anything-else-in-the-api">Anything else in the API</a></nav>
+    <p>The methods on this page exist on both <code>*iterm2.Conn</code> and
+<a href="/events/#stay-connected-across-restarts"><code>*iterm2.Persistent</code></a>. <code>conn</code> below is one from
+<code>iterm2.Connect</code>.</p>
+<h2 id="list-what-is-open">List what is open</h2>
+<pre><code class="language-go">h, err := conn.ListSessions(ctx)
+if err != nil {
+	return err
+}
+for _, w := range h.Windows {
+	for _, t := range w.Tabs {
+		for _, s := range t.Sessions {
+			fmt.Printf(&quot;window %s tab %s pane %s %q %dx%d\n&quot;,
+				w.ID, t.ID, s.ID, s.Title, s.GridSize.Width, s.GridSize.Height)
+		}
+	}
+}
+</code></pre>
+<p><code>ListSessions</code> returns a snapshot. A session can close after you read it, and a request naming it
+then fails with a <code>*StatusError</code> such as <code>SESSION_NOT_FOUND</code>. <code>Hierarchy.Sessions()</code> is the flat
+list: every pane, including minimized ones, then the buried sessions that have no tab. <code>Session</code>,
+<code>Tab</code> and <code>Window</code> on the hierarchy look one up by id and return nil when it is not there.</p>
+<p>Some fields depend on the iTerm2 version: <code>Window.SelectedTabID</code> and <code>Tab.ActiveSessionID</code> are empty
+on old releases, and <code>Tab.Group</code> is nil unless the tab is in a tab group.</p>
+<h2 id="see-how-panes-are-arranged">See how panes are arranged</h2>
+<p><code>Tab.Sessions</code> lists panes left to right, top to bottom. <code>Tab.SplitTree()</code> keeps the shape: each
+node is a pane or a split whose children sit side by side or are stacked.</p>
+<pre><code class="language-go">func describe(n *iterm2.SplitNode, depth int) {
+	if n == nil {
+		return // iTerm2 sent no layout
+	}
+	pad := strings.Repeat(&quot;  &quot;, depth)
+	switch {
+	case n.Session != nil:
+		fmt.Printf(&quot;%spane %s\n&quot;, pad, n.Session.ID)
+	case n.Vertical:
+		fmt.Printf(&quot;%sside by side:\n&quot;, pad)
+	default:
+		fmt.Printf(&quot;%sstacked:\n&quot;, pad)
+	}
+	for _, c := range n.Children {
+		describe(c, depth+1)
+	}
+}
+</code></pre>
+<p>Call it as <code>describe(tab.SplitTree(), 0)</code>. Positions and sizes are on each pane's <code>Session</code>; iTerm2
+reports no divider positions.</p>
+<h2 id="create-split-and-activate">Create, split and activate</h2>
+<pre><code class="language-go">background, first := false, uint32(0)
+tab, err := conn.CreateTab(ctx, iterm2.CreateTabOptions{
+	WindowID:  windowID, // empty opens a new window
+	TabIndex:  &amp;first,   // needs WindowID
+	SelectTab: &amp;background,
+	// Values are JSON, so a string keeps its quotes.
+	CustomProfileProperties: map[string]string{&quot;Name&quot;: `&quot;build&quot;`},
+})
+if err != nil {
+	return err
+}
+
+// The new pane goes below this one.
+below, err := conn.SplitPane(ctx, tab.SessionID, iterm2.SplitPaneOptions{
+	Direction: iterm2.SplitHorizontal,
+})
+if err != nil {
+	return err
+}
+
+h, err := conn.ListSessions(ctx)
+if err != nil {
+	return err
+}
+if s := h.Session(below[0]); s != nil {
+	err = s.Activate(ctx, iterm2.ActivateOptions{
+		ActivateApp:      true,
+		OrderWindowFront: true,
+		SelectTab:        true,
+		SelectSession:    true,
+	})
+}
+</code></pre>
+<p><code>SplitVertical</code> draws a vertical divider, so the panes are side by side. <code>SplitHorizontal</code> stacks
+them. Set <code>Before</code> to put the new pane above or to the left. <code>SplitPane</code> can return ids together with
+an error, when some sessions split and others could not. A tmux integration session returns none,
+because tmux performs the split later.</p>
+<p>If iTerm2 cannot use the <code>TabIndex</code> you gave, you get an <code>INVALID_TAB_INDEX</code> error but the tab has
+already been created.</p>
+<h2 id="type-into-a-session">Type into a session</h2>
+<p><code>SendText(ctx, sessionID, text, suppressBroadcast)</code> types the text as though the user had, so end a
+command with <code>\n</code> to run it. Pass <code>iterm2.SessionActive</code> for the focused session or
+<code>iterm2.SessionAll</code> for every one. <code>suppressBroadcast</code> stops iTerm2's input broadcasting from
+copying the text to other sessions.</p>
+<h2 id="close">Close</h2>
+<pre><code class="language-go">// false: iTerm2 asks the user before closing a pane with a running job.
+err := conn.CloseSessions(ctx, false, sessionIDs...)
+
+var status *iterm2.StatusError
+if errors.As(err, &amp;status) {
+	// One StatusError per pane that stayed open; Op names it.
+	log.Printf(&quot;%s: %s&quot;, status.Op, status.Status)
+}
+</code></pre>
+<p><code>CloseTabs</code> and <code>CloseWindows</code> work the same way, as do the <code>Close</code> methods on <code>Session</code>, <code>Tab</code> and
+<code>Window</code>. Closing several things can partly succeed.</p>
+<h2 id="variables">Variables</h2>
+<pre><code class="language-go">dir, ok, err := s.Variable(ctx, &quot;path&quot;)
+if err != nil {
+	return err
+}
+if ok {
+	fmt.Println(&quot;working directory:&quot;, dir)
+}
+
+// Only names starting with &quot;user.&quot; can be written.
+if err := s.SetVariable(ctx, &quot;user.deployTarget&quot;, &quot;staging&quot;); err != nil {
+	return err
+}
+
+// Several at once, as raw JSON. Unset variables are left out of the map.
+vars, err := conn.GetVariables(ctx, iterm2.ScopeSession, s.ID, &quot;jobName&quot;, &quot;user.deployTarget&quot;)
+if err != nil {
+	return err
+}
+for name, raw := range vars {
+	fmt.Println(name, string(raw))
+}
+</code></pre>
+<p>Other scopes are <code>ScopeTab</code>, <code>ScopeWindow</code> and <code>ScopeApp</code>; the last needs no identifier.
+<code>SetVariables</code> takes JSON values, so a string needs its quotes, and <code>SetStringVariable</code> adds them
+for you. <code>iterm2.AllVariables</code> (<code>&quot;*&quot;</code>) asks for every variable as one JSON object.</p>
+<h2 id="anything-else-in-the-api">Anything else in the API</h2>
+<p><code>Conn.Do</code> sends any request in iTerm2's <code>api.proto</code> and returns the response. The Go types are in
+the <code>apipb</code> package. This prints what is on a session's screen, using
+<code>google.golang.org/protobuf/proto</code> and <code>github.com/taumatix/iterm2-go/apipb</code>:</p>
+<pre><code class="language-go">resp, err := conn.Do(ctx, &amp;apipb.ClientOriginatedMessage{
+	Submessage: &amp;apipb.ClientOriginatedMessage_GetBufferRequest{
+		GetBufferRequest: &amp;apipb.GetBufferRequest{
+			Session:   proto.String(sessionID),
+			LineRange: &amp;apipb.LineRange{ScreenContentsOnly: proto.Bool(true)},
+		},
+	},
+})
+if err != nil {
+	return err
+}
+// Do leaves the status for you to check.
+buf := resp.GetGetBufferResponse()
+if buf.GetStatus() != apipb.GetBufferResponse_OK {
+	return fmt.Errorf(&quot;GetBuffer: %s&quot;, buf.GetStatus())
+}
+for _, line := range buf.GetContents() {
+	fmt.Println(line.GetText())
+}
+</code></pre>
+<p>The comments in
+<a href="https://github.com/taumatix/iterm2-go/blob/main/proto/api.proto"><code>proto/api.proto</code></a> say what each
+request accepts.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/getting-started/">&larr; Getting started</a></span>
+      <span><a href="/events/">Notifications and reconnecting &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with iTerm2 or its authors.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-go">Source</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

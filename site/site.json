@@ -1,0 +1,20 @@
+{
+  "repo": "iterm2-go",
+  "title": "iterm2-go: a Go client for the iTerm2 API",
+  "description": "Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.",
+  "headline": "Drive *iTerm2* from Go",
+  "lede": "A Go client for iTerm2's API: open tabs and panes, type into them, watch what changes, and add your own functions to the app. No Python runtime and no script to install.",
+  "status": "experimental",
+  "license": "GPL-2.0-or-later",
+  "install": "go get github.com/taumatix/iterm2-go",
+  "godoc": "https://pkg.go.dev/github.com/taumatix/iterm2-go",
+  "footer_note": "Not affiliated with iTerm2 or its authors.",
+  "pages": [
+    {"slug": "getting-started", "title": "Getting started", "summary": "Enable the API, run a first program and fix the connection errors you may meet.", "nav": true},
+    {"slug": "control", "title": "Windows, tabs and panes", "summary": "List, create, split, type into, activate and close sessions, and read variables and screen contents."},
+    {"slug": "events", "title": "Notifications and reconnecting", "summary": "Subscribe to what happens in iTerm2 and keep working across its restarts."},
+    {"slug": "extend", "title": "Add to iTerm2", "summary": "Functions iTerm2 can call, session titles, context-menu items and toolbelt panels."},
+    {"slug": "reference", "title": "Reference", "summary": "Connection sequence, options, environment variables, errors and notification types.", "nav": true},
+    {"slug": "limits", "title": "Limits and stability", "summary": "What has not been tested, known gaps, versioning and the protocol pin.", "nav": true}
+  ]
+}

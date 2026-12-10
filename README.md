@@ -4,6 +4,8 @@ A Go client for [iTerm2](https://iterm2.com)'s API — the same API its
 [Python scripting library](https://iterm2.com/python-api/) uses, spoken directly over the
 WebSocket. No Python, no bundled runtime, no script installed into iTerm2's scripts folder.
 
+Documentation: <https://iterm2-go.taumatix.dev>
+
 [![CI](https://github.com/taumatix/iterm2-go/actions/workflows/ci.yml/badge.svg)](https://github.com/taumatix/iterm2-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/taumatix/iterm2-go.svg)](https://pkg.go.dev/github.com/taumatix/iterm2-go)
 

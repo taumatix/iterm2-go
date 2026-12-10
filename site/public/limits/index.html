@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limits and stability | iterm2-go</title>
+  <meta name="description" content="What has not been tested, known gaps, versioning and the protocol pin.">
+  <link rel="canonical" href="https://iterm2-go.taumatix.dev/limits/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-go: a Go client for the iTerm2 API">
+  <meta property="og:description" content="Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-go.taumatix.dev/limits/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-go <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/reference/">Reference</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-go">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/control/">Windows, tabs and panes</a></li>
+        <li><a href="/events/">Notifications and reconnecting</a></li>
+        <li><a href="/extend/">Add to iTerm2</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/limits/" aria-current="page">Limits and stability</a></li>
+        <li><a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Limits and stability</h1>
+    <nav class="toc" aria-label="On this page"><a href="#not-tested-against-iterm2">Not tested against iTerm2</a><a href="#known-gaps">Known gaps</a><a href="#newer-protocol-fields">Newer protocol fields</a><a href="#versioning">Versioning</a><a href="#upstream-pin">Upstream pin</a><a href="#licence">Licence</a></nav>
+    <h2 id="not-tested-against-iterm2">Not tested against iTerm2</h2>
+<p>The test suite runs a stand-in iTerm2 on a real unix socket, with a real WebSocket upgrade, protocol
+buffer messages and the handshake checks read from iTerm2's source. The same author wrote both sides
+from the same documents. A test for the real application, <code>TestLive</code>, exists and has never passed a
+run.</p>
+<p>These are assumptions such a run would settle:</p>
+<ul>
+<li>The tab id <code>CreateTab</code> returns names the same tab as the ids in <code>ListSessions</code>.</li>
+<li><code>application &quot;iTerm2&quot;</code> is the right AppleScript target for the cookie request.</li>
+<li>iTerm2 accepts the library version the client reports.</li>
+<li>iTerm2 matches a call to your function on its name and argument names.</li>
+</ul>
+<p>Reconnecting has not been tried against a real restart either. In particular, it is unknown whether
+restored sessions keep their ids. If they do not, a <code>Session</code> you held answers <code>SESSION_NOT_FOUND</code>
+and a per-session subscription closes with an error; list again after a <code>Reconnect</code>.</p>
+<p>If you try the library against your iTerm2, an
+<a href="https://github.com/taumatix/iterm2-go/issues">issue</a> saying what worked or failed is useful. In a
+clone of the repository, this runs the live test, which opens and closes tabs:</p>
+<pre><code class="language-sh">ITERM2_LIVE=1 go test -run TestLive -v ./...
+</code></pre>
+<h2 id="known-gaps">Known gaps</h2>
+<ul>
+<li>Every variable subscription on a connection receives every variable change.
+<a href="/events/#watch-a-variable">Check the identifier and name</a>.</li>
+<li>A <code>Subscribe</code> with <code>iterm2.SessionActive</code> delivers nothing.</li>
+<li>On a <code>Persistent</code>, if iTerm2 refuses to register a function, title or menu item again after a
+restart, it stops answering and <code>RPCRegistration</code> gives you no error to read.</li>
+<li>No typed methods for profiles, screen contents, prompts, transactions, saved arrangements, the
+main menu or session notes. Use <a href="/control/#anything-else-in-the-api"><code>Conn.Do</code></a>.</li>
+<li>No typed status-bar components.</li>
+<li><code>SplitPane</code> works on one session; it cannot split a whole column of the split tree.</li>
+</ul>
+<h2 id="newer-protocol-fields">Newer protocol fields</h2>
+<p>The library carries iTerm2's protocol at version 1.19. iTerm2 has since added floating panes
+(<code>floating_panes</code>, 1.21) and context-menu <code>submenu</code> and <code>visible_when</code> (1.23). The library does not
+have those fields, and a session in a floating pane is outside the tab's split tree, so
+<code>ListSessions</code> does not return it.</p>
+<h2 id="versioning">Versioning</h2>
+<p>Releases follow <a href="https://semver.org">semantic versioning</a> and are below 1.0, so a minor release may
+change the API. Read the
+<a href="https://github.com/taumatix/iterm2-go/blob/main/CHANGELOG.md">changelog</a> before upgrading. New typed
+methods are added to <code>Conn</code> and <code>Persistent</code> and left out of the <code>Client</code> interface, so your own
+implementations of <code>Client</code> keep compiling. <code>apipb</code> is generated from iTerm2's file and changes when
+iTerm2 changes it.</p>
+<h2 id="upstream-pin">Upstream pin</h2>
+<p><code>proto/api.proto</code> is a byte-for-byte copy of iTerm2's file at a commit recorded in
+<a href="https://github.com/taumatix/iterm2-go/blob/main/UPSTREAM.md">UPSTREAM.md</a>, and a test fails if the
+two stop matching the recorded digest.</p>
+<h2 id="licence">Licence</h2>
+<p><a href="https://github.com/taumatix/iterm2-go/blob/main/LICENSE">GPL-2.0-or-later</a>. The protocol definition
+is copied from iTerm2, which is GPL, so a more permissive licence is not available to this library.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/reference/">&larr; Reference</a></span>
+      <span></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with iTerm2 or its authors.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-go">Source</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

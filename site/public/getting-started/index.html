@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started | iterm2-go</title>
+  <meta name="description" content="Enable the API, run a first program and fix the connection errors you may meet.">
+  <link rel="canonical" href="https://iterm2-go.taumatix.dev/getting-started/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-go: a Go client for the iTerm2 API">
+  <meta property="og:description" content="Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-go.taumatix.dev/getting-started/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-go <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/reference/">Reference</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-go">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/" aria-current="page">Getting started</a></li>
+        <li><a href="/control/">Windows, tabs and panes</a></li>
+        <li><a href="/events/">Notifications and reconnecting</a></li>
+        <li><a href="/extend/">Add to iTerm2</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        <li><a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Getting started</h1>
+    <nav class="toc" aria-label="On this page"><a href="#what-you-need">What you need</a><a href="#1-enable-the-api-in-iterm2">1. Enable the API in iTerm2</a><a href="#2-add-the-library">2. Add the library</a><a href="#3-write-the-program">3. Write the program</a><a href="#4-run-it">4. Run it</a><a href="#if-it-fails">If it fails</a></nav>
+    <h2 id="what-you-need">What you need</h2>
+<ul>
+<li>macOS with <a href="https://iterm2.com">iTerm2</a> running. The oldest iTerm2 release that works has not been
+established, so use a current one.</li>
+<li>Go 1.27.1 or newer.</li>
+</ul>
+<h2 id="1-enable-the-api-in-iterm2">1. Enable the API in iTerm2</h2>
+<p>Turn on <strong>Settings &gt; General &gt; Magic &gt; Enable Python API</strong>. The name says Python, but the setting
+controls the socket every API client connects to, in any language.</p>
+<h2 id="2-add-the-library">2. Add the library</h2>
+<p>In an empty directory:</p>
+<pre><code class="language-sh">go mod init example.com/quickstart
+go get github.com/taumatix/iterm2-go
+</code></pre>
+<h2 id="3-write-the-program">3. Write the program</h2>
+<p>Save this as <code>main.go</code>. It prints the open sessions, then <strong>opens a new tab in your terminal</strong> and
+runs <code>echo</code> in it.</p>
+<pre><code class="language-go">// Command quickstart lists the sessions open in iTerm2, then opens a tab and
+// types a command into it.
+package main
+
+import (
+	&quot;context&quot;
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;time&quot;
+
+	iterm2 &quot;github.com/taumatix/iterm2-go&quot;
+)
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	conn, err := iterm2.Connect(ctx, iterm2.WithAdvisoryName(&quot;quickstart&quot;))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer conn.Close()
+
+	h, err := conn.ListSessions(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, s := range h.Sessions() {
+		fmt.Printf(&quot;%s\t%s\n&quot;, s.ID, s.Title)
+	}
+
+	tab, err := conn.CreateTab(ctx, iterm2.CreateTabOptions{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := conn.SendText(ctx, tab.SessionID, &quot;echo hello from Go\n&quot;, false); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(&quot;opened session&quot;, tab.SessionID)
+}
+</code></pre>
+<h2 id="4-run-it">4. Run it</h2>
+<pre><code class="language-sh">go mod tidy
+go run .
+</code></pre>
+<p>The program prints one line per session, with its id and title, then <code>opened session</code> and the id of
+the new one. A new tab appears showing <code>hello from Go</code>.</p>
+<p>The first run may raise a permission prompt. The program asks iTerm2 for a one-time cookie over
+AppleScript, and macOS may ask whether the app you ran it from may control iTerm2. Allow it. A
+program that iTerm2 launched itself finds a cookie in <code>ITERM2_COOKIE</code> and does not need to ask.</p>
+<h2 id="if-it-fails">If it fails</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The error says</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reports iTerm2 is not running; it may instead be that this process is not permitted to send Apple Events</code></td>
+<td>iTerm2 is running, and your terminal app is allowed to control it under <strong>System Settings &gt; Privacy &amp; Security &gt; Automation</strong>.</td>
+</tr>
+<tr>
+<td><code>handshake with tcp:localhost:1912 failed</code></td>
+<td>There was no API socket, so the library tried iTerm2's old TCP port. Enable the API. If you use <code>IT2_SUITE</code>, give your program the same value.</td>
+</tr>
+<tr>
+<td><code>iterm2: unauthorized</code></td>
+<td>iTerm2 refused the cookie. Check the API setting. A cookie you passed with <code>WithCredentials</code> works for one connection.</td>
+</tr>
+<tr>
+<td><code>osascript failed</code></td>
+<td>The text after it is the error from AppleScript.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These messages come from the library's code. Which one a given iTerm2 setup produces has not been
+observed against the application, so treat the second column as the places to look.</p>
+<p>Next: <a href="/control/">Windows, tabs and panes</a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span></span>
+      <span><a href="/control/">Windows, tabs and panes &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with iTerm2 or its authors.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-go">Source</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

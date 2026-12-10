@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference | iterm2-go</title>
+  <meta name="description" content="Connection sequence, options, environment variables, errors and notification types.">
+  <link rel="canonical" href="https://iterm2-go.taumatix.dev/reference/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-go: a Go client for the iTerm2 API">
+  <meta property="og:description" content="Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-go.taumatix.dev/reference/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-go <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/reference/">Reference</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-go">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/control/">Windows, tabs and panes</a></li>
+        <li><a href="/events/">Notifications and reconnecting</a></li>
+        <li><a href="/extend/">Add to iTerm2</a></li>
+        <li><a href="/reference/" aria-current="page">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        <li><a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Reference</h1>
+    <nav class="toc" aria-label="On this page"><a href="#how-a-connection-is-made">How a connection is made</a><a href="#connection-options">Connection options</a><a href="#environment-variables">Environment variables</a><a href="#errors">Errors</a><a href="#notification-types">Notification types</a></nav>
+    <p>The full API is on <a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">pkg.go.dev</a>. This page is what
+you look up while debugging a connection or an error.</p>
+<h2 id="how-a-connection-is-made">How a connection is made</h2>
+<ol>
+<li><strong>Credentials.</strong> The default source uses <code>ITERM2_COOKIE</code> and <code>ITERM2_KEY</code> if iTerm2 set them.
+Otherwise it runs <code>/usr/bin/osascript</code> to ask a running iTerm2 for a cookie. The environment's
+cookie is used once per process; if iTerm2 refuses it, <code>Connect</code> asks for a fresh one and tries
+once more.</li>
+<li><strong>Address.</strong> The unix socket at <code>~/Library/Application Support/iTerm2/private/socket</code>. When no
+socket is there, TCP <code>localhost:1912</code>, which older iTerm2 releases listened on.</li>
+<li><strong>Handshake.</strong> A WebSocket upgrade with the subprotocol <code>api.iterm2.com</code>. A cookie works for one
+handshake.</li>
+</ol>
+<p>The context given to <code>Connect</code> bounds all three. Each later method takes its own context, and
+cancelling it abandons that request only. A <code>Conn</code> is safe to use from many goroutines. Incoming
+messages are limited to 64 MiB.</p>
+<h2 id="connection-options">Connection options</h2>
+<p>Pass these to <code>Connect</code> or <code>ConnectPersistent</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WithAdvisoryName(name)</code></td>
+<td>your program's filename in the AppleScript request, <code>iterm2-go</code> in the handshake header</td>
+<td>Name iTerm2 shows for your program. No newlines.</td>
+</tr>
+<tr>
+<td><code>WithCredentials(cookie, key)</code></td>
+<td></td>
+<td>Use these values. The cookie authorises one connection.</td>
+</tr>
+<tr>
+<td><code>WithCredentialSource(src)</code></td>
+<td><code>DefaultCredentials</code></td>
+<td>Called once per connection attempt. Also <code>EnvCredentials</code>, <code>AppleScriptCredentials</code>, <code>StaticCredentials</code>.</td>
+</tr>
+<tr>
+<td><code>WithSocketPath(path)</code></td>
+<td><code>DefaultSocketPath()</code></td>
+<td>Unix socket to dial.</td>
+</tr>
+<tr>
+<td><code>WithTCPAddress(addr)</code></td>
+<td><code>localhost:1912</code></td>
+<td>Fallback when the socket is missing.</td>
+</tr>
+<tr>
+<td><code>ForceTCP()</code></td>
+<td>off</td>
+<td>Use TCP even when the socket exists.</td>
+</tr>
+<tr>
+<td><code>WithSubscriptionBuffer(n)</code></td>
+<td>64</td>
+<td>Notifications buffered per subscription, at least 1.</td>
+</tr>
+<tr>
+<td><code>WithReconnectBackoff(min, max)</code></td>
+<td>1s, 30s</td>
+<td><code>ConnectPersistent</code> only.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="environment-variables">Environment variables</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ITERM2_COOKIE</code>, <code>ITERM2_KEY</code></td>
+<td>Credentials iTerm2 gives to processes it launches.</td>
+</tr>
+<tr>
+<td><code>IT2_SUITE</code></td>
+<td>Name of the support directory holding the socket. Default <code>iTerm2</code>.</td>
+</tr>
+<tr>
+<td><code>IT2_APP_PATH</code></td>
+<td>Which iTerm2 build to ask for a cookie, when several are running.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="errors">Errors</h2>
+<p>Match the values with <code>errors.Is</code> and the types with <code>errors.As</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ErrUnauthorized</code></td>
+<td>iTerm2 refused the handshake: the API is off, or the cookie was already used.</td>
+</tr>
+<tr>
+<td><code>ErrClosed</code></td>
+<td>The connection is gone, after <code>Close</code> or because iTerm2 dropped it. After a drop the error also carries the cause.</td>
+</tr>
+<tr>
+<td><code>ErrReconnecting</code></td>
+<td>A <code>Persistent</code> is between connections. Also matches <code>ErrClosed</code>.</td>
+</tr>
+<tr>
+<td><code>ErrNoCredentials</code></td>
+<td><code>EnvCredentials</code> found neither variable.</td>
+</tr>
+<tr>
+<td><code>*APIError</code></td>
+<td>iTerm2 could not parse the request or sent something unreadable, or the library refused the arguments before sending, such as an empty session id.</td>
+</tr>
+<tr>
+<td><code>*StatusError</code></td>
+<td>iTerm2 understood the request and declined it.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>StatusError.Op</code> is the operation, for instance <code>SendText</code> or <code>CloseSessions &lt;id&gt;</code>. <code>Status</code> is the
+name from <code>api.proto</code>, such as <code>SESSION_NOT_FOUND</code>, and <code>Code</code> is its number. With <code>Conn.Do</code>, an
+<code>*APIError</code> is returned for you but the per-request status is not checked.</p>
+<p><code>ErrNotSupported</code> is exported, but no function in the current release returns it.</p>
+<h2 id="notification-types">Notification types</h2>
+<p>Pass the type, prefixed <code>apipb.NotificationType_</code>, to <code>Subscribe</code>, and read the matching getter on
+the <code>*apipb.Notification</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Getter</th>
+<th>Session filter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOTIFY_ON_NEW_SESSION</code></td>
+<td><code>GetNewSessionNotification</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_TERMINATE_SESSION</code></td>
+<td><code>GetTerminateSessionNotification</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_LAYOUT_CHANGE</code></td>
+<td><code>GetLayoutChangedNotification</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_FOCUS_CHANGE</code></td>
+<td><code>GetFocusChangedNotification</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_VARIABLE_CHANGE</code></td>
+<td><code>GetVariableChangedNotification</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_KEYSTROKE</code></td>
+<td><code>GetKeystrokeNotification</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_SCREEN_UPDATE</code></td>
+<td><code>GetScreenUpdateNotification</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_PROMPT</code></td>
+<td><code>GetPromptNotification</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_CUSTOM_ESCAPE_SEQUENCE</code></td>
+<td><code>GetCustomEscapeSequenceNotification</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_LOCATION_CHANGE</code> (deprecated by iTerm2)</td>
+<td><code>GetLocationChangeNotification</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_SERVER_ORIGINATED_RPC</code></td>
+<td><code>GetServerOriginatedRpcNotification</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_BROADCAST_CHANGE</code></td>
+<td><code>GetBroadcastDomainsChanged</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NOTIFY_ON_PROFILE_CHANGE</code></td>
+<td><code>GetProfileChangedNotification</code></td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>KEYSTROKE_FILTER</code> posts nothing, so <code>Subscribe</code> rejects it; send it with <code>Conn.Do</code>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/extend/">&larr; Add to iTerm2</a></span>
+      <span><a href="/limits/">Limits and stability &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with iTerm2 or its authors.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-go">Source</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

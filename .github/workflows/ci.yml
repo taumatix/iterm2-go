@@ -66,6 +66,21 @@ jobs:
           go mod tidy
           git diff --exit-code go.mod go.sum
 
+  site:
+    # site/public is committed and published as it is, so it has to match its
+    # sources: run `go generate ./...` after editing them or an included file.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: true
+
+      - name: Website is up to date
+        run: go run github.com/taumatix/taumatix.github.io/sitegen@v0.1.0 -dir site -check
+
   upstream:
     # Asks GitHub whether iTerm2's api.proto has moved. It reports maintenance
     # work rather than a broken pull request, so a drift does not block a merge:

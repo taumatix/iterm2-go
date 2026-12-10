@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add to iTerm2 | iterm2-go</title>
+  <meta name="description" content="Functions iTerm2 can call, session titles, context-menu items and toolbelt panels.">
+  <link rel="canonical" href="https://iterm2-go.taumatix.dev/extend/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-go: a Go client for the iTerm2 API">
+  <meta property="og:description" content="Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-go.taumatix.dev/extend/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-go <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/reference/">Reference</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-go">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/control/">Windows, tabs and panes</a></li>
+        <li><a href="/events/">Notifications and reconnecting</a></li>
+        <li><a href="/extend/" aria-current="page">Add to iTerm2</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        <li><a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Add to iTerm2</h1>
+    <nav class="toc" aria-label="On this page"><a href="#a-function-iterm2-can-call">A function iTerm2 can call</a><a href="#a-session-title">A session title</a><a href="#a-context-menu-item">A context-menu item</a><a href="#a-toolbelt-panel">A toolbelt panel</a><a href="#survive-a-restart">Survive a restart</a></nav>
+    <p>Your program can add things to iTerm2. They work while the program is running and connected.</p>
+<h2 id="a-function-iterm2-can-call">A function iTerm2 can call</h2>
+<p>A registered function can be invoked by name, such as <code>greet(who: &quot;you&quot;)</code>, from a key binding, a
+trigger or a toolbelt page.</p>
+<pre><code class="language-go">reg, err := conn.RegisterRPC(ctx, iterm2.RPC{
+	Name:      &quot;greet&quot;,
+	Arguments: []string{&quot;who&quot;, &quot;session_id&quot;},
+	// Filled from an iTerm2 variable when the caller leaves it out.
+	Defaults: map[string]string{&quot;session_id&quot;: &quot;session.id&quot;},
+	Handler: func(ctx context.Context, args map[string]json.RawMessage) (any, error) {
+		var who string
+		if err := json.Unmarshal(args[&quot;who&quot;], &amp;who); err != nil {
+			return nil, err // iTerm2 receives this as an exception
+		}
+		return &quot;hello &quot; + who, nil
+	},
+})
+if err != nil {
+	return err
+}
+defer reg.Unregister(ctx)
+
+&lt;-conn.Done() // answer calls until the connection ends
+</code></pre>
+<p>Arguments arrive as JSON and the returned value is sent back as JSON. Each call runs in its own
+goroutine, so guard shared state. The handler's context is cancelled by <code>Unregister</code>, which also
+waits for running handlers; a dropped connection does not cancel it. Set <code>RPC.Timeout</code> to change how
+long iTerm2 waits. A reply that cannot be sent is not reported to your program.</p>
+<h2 id="a-session-title">A session title</h2>
+<p>A title provider appears among the title choices in a profile's settings under its <code>DisplayName</code>.
+A session using it shows the string your handler returns.</p>
+<pre><code class="language-go">_, err := conn.RegisterTitleProvider(ctx, iterm2.TitleProvider{
+	RPC: iterm2.RPC{
+		Name:      &quot;branch_title&quot;,
+		Arguments: []string{&quot;branch&quot;},
+		Defaults:  map[string]string{&quot;branch&quot;: &quot;user.gitBranch&quot;},
+		Handler: func(ctx context.Context, args map[string]json.RawMessage) (any, error) {
+			var branch string
+			_ = json.Unmarshal(args[&quot;branch&quot;], &amp;branch) // unset leaves it empty
+			return &quot;branch &quot; + branch, nil              // must be a string
+		},
+	},
+	DisplayName: &quot;Git branch&quot;,
+	Identifier:  &quot;com.example.branch-title&quot;,
+})
+</code></pre>
+<p><code>Defaults</code> connects an argument to a variable. iTerm2 describes calling the provider again when that
+variable changes, which this library's tests cannot show.</p>
+<h2 id="a-context-menu-item">A context-menu item</h2>
+<pre><code class="language-go">_, err := conn.RegisterContextMenuItem(ctx, iterm2.ContextMenuItem{
+	RPC: iterm2.RPC{
+		Name:      &quot;log_path&quot;,
+		Arguments: []string{&quot;path&quot;},
+		Defaults:  map[string]string{&quot;path&quot;: &quot;session.path&quot;},
+		Handler: func(ctx context.Context, args map[string]json.RawMessage) (any, error) {
+			log.Println(&quot;chosen in&quot;, string(args[&quot;path&quot;]))
+			return nil, nil
+		},
+	},
+	DisplayName: &quot;Log this directory&quot;,
+	Identifier:  &quot;com.example.log-path&quot;,
+})
+</code></pre>
+<p><code>Defaults</code> is how the handler learns which session the menu was opened on. iTerm2 does not display
+the returned value.</p>
+<h2 id="a-toolbelt-panel">A toolbelt panel</h2>
+<p>Serve a page from your program and register its URL.</p>
+<pre><code class="language-go">ln, err := net.Listen(&quot;tcp&quot;, &quot;127.0.0.1:0&quot;) // loopback only
+if err != nil {
+	return err
+}
+go func() {
+	log.Print(http.Serve(ln, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, &quot;&lt;h1&gt;Hello from Go&lt;/h1&gt;&quot;)
+	})))
+}()
+
+err = conn.RegisterTool(ctx, iterm2.Tool{
+	Name:       &quot;My panel&quot;,
+	Identifier: &quot;com.example.mypanel&quot;,
+	URL:        &quot;http://&quot; + ln.Addr().String() + &quot;/&quot;,
+	Reveal:     true, // show it even if it was registered before and hidden
+})
+</code></pre>
+<p>The program must keep running for the page to load. <code>Reveal</code> does not open a hidden toolbelt.
+Registering the same <code>Identifier</code> again replaces the tool.</p>
+<h2 id="survive-a-restart">Survive a restart</h2>
+<p>iTerm2 forgets all of these when it quits. Register them on a
+<a href="/events/#stay-connected-across-restarts"><code>Persistent</code></a> and they are registered again on each new
+connection. A toolbelt panel comes back without being revealed, and a refusal is reported in
+<code>Reconnect.ToolErr</code>. A refused function, title or menu item
+<a href="/limits/#known-gaps">is not reported</a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/events/">&larr; Notifications and reconnecting</a></span>
+      <span><a href="/reference/">Reference &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with iTerm2 or its authors.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-go">Source</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

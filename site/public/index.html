@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iterm2-go: a Go client for the iTerm2 API</title>
+  <meta name="description" content="Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.">
+  <link rel="canonical" href="https://iterm2-go.taumatix.dev/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="iterm2-go: a Go client for the iTerm2 API">
+  <meta property="og:description" content="Control iTerm2 windows, tabs and panes from Go, and subscribe to notifications. Experimental: not yet tested against a real iTerm2.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://iterm2-go.taumatix.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      iterm2-go <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/reference/">Reference</a>
+      <a href="/limits/">Limits and stability</a>
+      <a href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/iterm2-go">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow" data-repo="iterm2-go"><span class="dot"></span> Experimental &middot; <span data-version>latest release</span></span>
+      <h1>Drive <span class="grad">iTerm2</span> from Go</h1>
+      <p class="lede">A Go client for iTerm2&#39;s API: open tabs and panes, type into them, watch what changes, and add your own functions to the app. No Python runtime and no script to install.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/getting-started/">Getting started</a>
+        <a class="btn" href="https://pkg.go.dev/github.com/taumatix/iterm2-go">Go reference</a>
+      </div>
+      <div class="install-chip mono"><span class="prompt">$</span> go get github.com/taumatix/iterm2-go</div>
+    </div>
+    <img class="hero-logo" src="/assets/logo.png" width="360" height="360" alt="Taumatix logo: a robot at the centre of a circuit, with language logos around it">
+  </div>
+</div>
+<section>
+  <div class="wrap content">
+<h2 id="what-it-is-for">What it is for</h2>
+<p><a href="https://iterm2.com">iTerm2</a> has an API for controlling the terminal, and its own
+<a href="https://iterm2.com/python-api/">scripting library</a> for it is written in Python. If your tool is a Go
+program, iterm2-go speaks the same protocol directly: protocol buffers over a WebSocket on a local
+unix socket. You ship one binary, and your users enable one setting in iTerm2.</p>
+<p>Use it for a command that lays out a project's panes, a daemon that watches sessions, or a panel in
+iTerm2's toolbelt backed by your program.</p>
+<p>This opens a tab, splits it, and starts a command in each pane:</p>
+<pre><code class="language-go">conn, err := iterm2.Connect(ctx, iterm2.WithAdvisoryName(&quot;dev-layout&quot;))
+if err != nil {
+	return err
+}
+defer conn.Close()
+
+tab, err := conn.CreateTab(ctx, iterm2.CreateTabOptions{})
+if err != nil {
+	return err
+}
+right, err := conn.SplitPane(ctx, tab.SessionID, iterm2.SplitPaneOptions{
+	Direction: iterm2.SplitVertical, // side by side
+})
+if err != nil {
+	return err
+}
+if err := conn.SendText(ctx, tab.SessionID, &quot;go test ./...\n&quot;, false); err != nil {
+	return err
+}
+return conn.SendText(ctx, right[0], &quot;git log --oneline\n&quot;, false)
+</code></pre>
+<p><a href="/getting-started/">Getting started</a> takes you from an empty directory to a running program.</p>
+<h2 id="before-you-depend-on-it">Before you depend on it</h2>
+<p><strong>No automated test has connected this library to a real iTerm2.</strong> The tests drive a stand-in written
+from iTerm2's protocol definition and source, so they show the client agrees with that reading of
+iTerm2, and nothing more. <a href="/limits/">Limits and stability</a> lists what a real run would settle.</p>
+<p>The licence is GPL-2.0-or-later, because the protocol definition is copied from iTerm2. Linking the
+library into your program brings the GPL's obligations with it.</p>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li>It controls iTerm2 only, and the default way of authorising a connection needs macOS.</li>
+<li>Profiles, screen contents, transactions and the main menu have no typed methods. You reach them by
+<a href="/control/#anything-else-in-the-api">sending the protocol message yourself</a>.</li>
+<li>It cannot register status-bar components through a typed method.</li>
+<li>It does not have the floating-pane and context-submenu fields that newer iTerm2 releases added to
+the protocol.</li>
+</ul>
+<h2 id="guides">Guides</h2>
+<ul>
+<li><a href="/control/">Windows, tabs and panes</a>: list, create, split, type, close, variables, screen contents.</li>
+<li><a href="/events/">Notifications and reconnecting</a>: react to changes and survive an iTerm2 restart.</li>
+<li><a href="/extend/">Add to iTerm2</a>: functions for key bindings and triggers, titles, menu items, panels.</li>
+</ul>
+  </div>
+</section>
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Documentation</h2></div>
+    <div class="cards">
+      <article class="card"><div class="card-top"><h3><a href="/getting-started/">Getting started</a></h3></div><p>Enable the API, run a first program and fix the connection errors you may meet.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/control/">Windows, tabs and panes</a></h3></div><p>List, create, split, type into, activate and close sessions, and read variables and screen contents.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/events/">Notifications and reconnecting</a></h3></div><p>Subscribe to what happens in iTerm2 and keep working across its restarts.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/extend/">Add to iTerm2</a></h3></div><p>Functions iTerm2 can call, session titles, context-menu items and toolbelt panels.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/reference/">Reference</a></h3></div><p>Connection sequence, options, environment variables, errors and notification types.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/limits/">Limits and stability</a></h3></div><p>What has not been tested, known gaps, versioning and the protocol pin.</p></article>
+      </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. GPL-2.0-or-later. Not affiliated with iTerm2 or its authors.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/iterm2-go">Source</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/iterm2-go/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

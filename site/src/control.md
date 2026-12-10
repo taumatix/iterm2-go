@@ -1,0 +1,77 @@
+The methods on this page exist on both `*iterm2.Conn` and
+[`*iterm2.Persistent`](/events/#stay-connected-across-restarts). `conn` below is one from
+`iterm2.Connect`.
+
+## List what is open
+
+```go include=site_snippets_test.go#hierarchy
+```
+
+`ListSessions` returns a snapshot. A session can close after you read it, and a request naming it
+then fails with a `*StatusError` such as `SESSION_NOT_FOUND`. `Hierarchy.Sessions()` is the flat
+list: every pane, including minimized ones, then the buried sessions that have no tab. `Session`,
+`Tab` and `Window` on the hierarchy look one up by id and return nil when it is not there.
+
+Some fields depend on the iTerm2 version: `Window.SelectedTabID` and `Tab.ActiveSessionID` are empty
+on old releases, and `Tab.Group` is nil unless the tab is in a tab group.
+
+## See how panes are arranged
+
+`Tab.Sessions` lists panes left to right, top to bottom. `Tab.SplitTree()` keeps the shape: each
+node is a pane or a split whose children sit side by side or are stacked.
+
+```go include=site_snippets_test.go#splittree
+```
+
+Call it as `describe(tab.SplitTree(), 0)`. Positions and sizes are on each pane's `Session`; iTerm2
+reports no divider positions.
+
+## Create, split and activate
+
+```go include=site_snippets_test.go#create
+```
+
+`SplitVertical` draws a vertical divider, so the panes are side by side. `SplitHorizontal` stacks
+them. Set `Before` to put the new pane above or to the left. `SplitPane` can return ids together with
+an error, when some sessions split and others could not. A tmux integration session returns none,
+because tmux performs the split later.
+
+If iTerm2 cannot use the `TabIndex` you gave, you get an `INVALID_TAB_INDEX` error but the tab has
+already been created.
+
+## Type into a session
+
+`SendText(ctx, sessionID, text, suppressBroadcast)` types the text as though the user had, so end a
+command with `\n` to run it. Pass `iterm2.SessionActive` for the focused session or
+`iterm2.SessionAll` for every one. `suppressBroadcast` stops iTerm2's input broadcasting from
+copying the text to other sessions.
+
+## Close
+
+```go include=site_snippets_test.go#close
+```
+
+`CloseTabs` and `CloseWindows` work the same way, as do the `Close` methods on `Session`, `Tab` and
+`Window`. Closing several things can partly succeed.
+
+## Variables
+
+```go include=site_snippets_test.go#variables
+```
+
+Other scopes are `ScopeTab`, `ScopeWindow` and `ScopeApp`; the last needs no identifier.
+`SetVariables` takes JSON values, so a string needs its quotes, and `SetStringVariable` adds them
+for you. `iterm2.AllVariables` (`"*"`) asks for every variable as one JSON object.
+
+## Anything else in the API
+
+`Conn.Do` sends any request in iTerm2's `api.proto` and returns the response. The Go types are in
+the `apipb` package. This prints what is on a session's screen, using
+`google.golang.org/protobuf/proto` and `github.com/taumatix/iterm2-go/apipb`:
+
+```go include=site_snippets_test.go#screen
+```
+
+The comments in
+[`proto/api.proto`](https://github.com/taumatix/iterm2-go/blob/main/proto/api.proto) say what each
+request accepts.

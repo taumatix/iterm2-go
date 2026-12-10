@@ -59,3 +59,5 @@
 // delivers them and a blocked reader would stall every request on the
 // connection. [Subscription.Dropped] counts what was lost.
 package iterm2
+
+//go:generate go run github.com/taumatix/taumatix.github.io/sitegen@v0.1.0 -dir site

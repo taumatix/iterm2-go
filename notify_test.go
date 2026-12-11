@@ -310,6 +310,42 @@ func TestSubscribeVariableChangesSendsTheMonitorRequest(t *testing.T) {
 	assert.Equal(t, "s-1", monitor.GetIdentifier())
 }
 
+// iTerm2 posts every monitored variable's changes down one connection, so each
+// subscription has to take only the one it asked for.
+func TestVariableSubscriptionsReceiveOnlyTheirOwnChanges(t *testing.T) {
+	srv := startFake(t, acceptSubscriptions())
+	conn := connect(t, srv)
+	ctx := testContext(t)
+
+	job, err := conn.SubscribeVariableChanges(ctx, iterm2.ScopeSession, "s-1", "jobName")
+	require.NoError(t, err)
+	path, err := conn.SubscribeVariableChanges(ctx, iterm2.ScopeSession, "s-2", "path")
+	require.NoError(t, err)
+	anyJob, err := conn.SubscribeVariableChanges(ctx, iterm2.ScopeSession, iterm2.SessionAll, "jobName")
+	require.NoError(t, err)
+
+	change := func(scope apipb.VariableScope, identifier, name, value string) {
+		require.NoError(t, srv.Notify(ctx, &apipb.Notification{
+			VariableChangedNotification: &apipb.VariableChangedNotification{
+				Scope: scope.Enum(), Identifier: proto.String(identifier),
+				Name: proto.String(name), JsonNewValue: proto.String(value),
+			},
+		}))
+	}
+	change(apipb.VariableScope_SESSION, "s-2", "path", `"1"`)
+	change(apipb.VariableScope_SESSION, "s-2", "jobName", `"2"`)
+	change(apipb.VariableScope_TAB, "s-1", "jobName", `"3"`)
+	change(apipb.VariableScope_SESSION, "s-1", "jobName", `"4"`)
+
+	value := func(s *iterm2.Subscription) string {
+		return receive(t, s).GetVariableChangedNotification().GetJsonNewValue()
+	}
+	assert.Equal(t, `"1"`, value(path))
+	assert.Equal(t, `"4"`, value(job), "not the other session's, name's or scope's change")
+	assert.Equal(t, `"2"`, value(anyJob))
+	assert.Equal(t, `"4"`, value(anyJob))
+}
+
 func TestVariableChangeNotificationsAreNotFilteredBySession(t *testing.T) {
 	// The VariableMonitorRequest scopes these, not the session field, so a
 	// per-session filter would drop every one of them.

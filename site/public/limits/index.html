@@ -83,8 +83,8 @@ clone of the repository, this runs the live test, which opens and closes tabs:</
 </code></pre>
 <h2 id="known-gaps">Known gaps</h2>
 <ul>
-<li>Every variable subscription on a connection receives every variable change.
-<a href="/events/#watch-a-variable">Check the identifier and name</a>.</li>
+<li>Every variable subscription on a connection receives every variable change (fixed on the main
+branch, not yet released). <a href="/events/#watch-a-variable">Check the identifier and name</a>.</li>
 <li>A <code>Subscribe</code> with <code>iterm2.SessionActive</code> delivers nothing.</li>
 <li>On a <code>Persistent</code>, if iTerm2 refuses to register a function, title or menu item again after a
 restart, it stops answering and <code>RPCRegistration</code> gives you no error to read.</li>

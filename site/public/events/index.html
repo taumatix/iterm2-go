@@ -102,7 +102,8 @@ for n := range sub.C() {
 	fmt.Println(&quot;path is now&quot;, v.GetJsonNewValue())
 }
 </code></pre>
-<p>The check inside the loop matters when you hold more than one variable subscription.</p>
+<p>The check inside the loop matters up to v0.10.0, where every variable subscription receives every
+variable's changes. The main branch delivers each only its own; that is not yet released.</p>
 <h2 id="keep-up">Keep up</h2>
 <p>A subscription buffers 64 notifications. When your consumer falls behind, further ones are dropped,
 so that a slow reader does not stall the rest of the connection. <code>sub.Dropped()</code> counts them and

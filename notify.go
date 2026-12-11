@@ -177,7 +177,7 @@ func (s *Subscription) matches(n *apipb.Notification) bool {
 	case apipb.NotificationType_NOTIFY_ON_VARIABLE_CHANGE:
 		// Scoped by the VariableMonitorRequest rather than by the session field,
 		// so the per-session filter below does not apply.
-		return n.VariableChangedNotification != nil
+		return monitored(s.req.GetVariableMonitorRequest(), n.VariableChangedNotification)
 	case apipb.NotificationType_NOTIFY_ON_NEW_SESSION:
 		return n.NewSessionNotification != nil
 	case apipb.NotificationType_NOTIFY_ON_TERMINATE_SESSION:
@@ -262,6 +262,26 @@ func (c *Conn) Subscribe(ctx context.Context, req *apipb.NotificationRequest) (*
 		return nil, err
 	}
 	return s, nil
+}
+
+// monitored reports whether change is of the variable m asked for. A field the
+// notification leaves unset does not rule it out. The identifiers "all",
+// "active" and "" name no one object, so any identifier matches them.
+func monitored(m *apipb.VariableMonitorRequest, change *apipb.VariableChangedNotification) bool {
+	if change == nil {
+		return false
+	}
+	if change.Name != nil && m.GetName() != AllVariables && change.GetName() != m.GetName() {
+		return false
+	}
+	if change.Scope != nil && change.GetScope() != m.GetScope() {
+		return false
+	}
+	switch m.GetIdentifier() {
+	case "", SessionAll, SessionActive:
+		return true
+	}
+	return change.Identifier == nil || change.GetIdentifier() == m.GetIdentifier()
 }
 
 // matchesAnything reports whether matches knows this subscription's type at all.

@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **A variable subscription delivers only its own variable.** With two or more on one connection,
+  each also received the others' changes, from other variables, sessions and scopes.
+
 ## [0.10.0] - 2026-12-11
 
 ### Added

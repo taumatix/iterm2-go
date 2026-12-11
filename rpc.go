@@ -35,7 +35,8 @@ type RPC struct {
 
 	// Handler answers one call. Each argument arrives as the JSON iTerm2 sent;
 	// the result is sent back as JSON, and an error as an exception iTerm2 can
-	// show. ctx ends when the registration does.
+	// show. ctx ends when the registration does, or when the connection the
+	// call arrived on ends.
 	Handler func(ctx context.Context, args map[string]json.RawMessage) (any, error)
 }
 
@@ -103,7 +104,7 @@ func (c *Conn) RegisterRPC(ctx context.Context, fn RPC) (*RPCRegistration, error
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(c, fn, sub.C(), sub.Unsubscribe), nil
+	return serveRPC(c, fn, sub.C(), sub.Unsubscribe, c.Done), nil
 }
 
 // RegisterRPC is [Conn.RegisterRPC] on a Persistent: the registration is a
@@ -118,12 +119,27 @@ func (p *Persistent) RegisterRPC(ctx context.Context, fn RPC) (*RPCRegistration,
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(p, fn, sub.C(), sub.Unsubscribe), nil
+	return serveRPC(p, fn, sub.C(), sub.Unsubscribe, p.currentConnGone), nil
+}
+
+// currentConnGone returns a channel that closes when the connection a call has
+// just arrived on ends. With no connection (it has just dropped, or the
+// Persistent is closed) the call has nobody to answer, so the channel is closed.
+func (p *Persistent) currentConnGone() <-chan struct{} {
+	conn, err := p.Conn()
+	if err != nil {
+		gone := make(chan struct{})
+		close(gone)
+		return gone
+	}
+	return conn.Done()
 }
 
 // serveRPC answers the calls arriving on calls. Every RPC subscription on a
-// connection hears every call, so each answers only those naming it.
-func serveRPC(d doer, fn RPC, calls <-chan *apipb.Notification, unsubscribe func(context.Context) error) *RPCRegistration {
+// connection hears every call, so each answers only those naming it. gone is
+// asked as a call arrives for the channel that closes when the connection it
+// came on ends, and the handler's context ends then too.
+func serveRPC(d doer, fn RPC, calls <-chan *apipb.Notification, unsubscribe func(context.Context) error, gone func() <-chan struct{}) *RPCRegistration {
 	ctx, cancel := context.WithCancel(context.Background())
 	r := &RPCRegistration{unsubscribe: unsubscribe, cancel: cancel}
 	r.wg.Add(1)
@@ -134,10 +150,20 @@ func serveRPC(d doer, fn RPC, calls <-chan *apipb.Notification, unsubscribe func
 			if note.GetRpc().GetName() != fn.Name {
 				continue
 			}
+			callCtx, cancelCall := context.WithCancel(ctx)
+			connGone := gone()
 			r.wg.Add(1)
 			go func() {
 				defer r.wg.Done()
-				answerRPC(ctx, d, fn, note)
+				defer cancelCall()
+				go func() {
+					select {
+					case <-connGone:
+						cancelCall()
+					case <-callCtx.Done():
+					}
+				}()
+				answerRPC(callCtx, d, fn, note)
 			}()
 		}
 	}()

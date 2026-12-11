@@ -10,7 +10,8 @@ trigger or a toolbelt page.
 
 Arguments arrive as JSON and the returned value is sent back as JSON. Each call runs in its own
 goroutine, so guard shared state. The handler's context is cancelled by `Unregister`, which also
-waits for running handlers; a dropped connection does not cancel it. Set `RPC.Timeout` to change how
+waits for running handlers. After 0.10.0 it is cancelled when the connection the call came on drops;
+in 0.10.0 and earlier a dropped connection does not cancel it. Set `RPC.Timeout` to change how
 long iTerm2 waits. A reply that cannot be sent is not reported to your program.
 
 ## A session title

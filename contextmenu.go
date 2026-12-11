@@ -74,7 +74,7 @@ func (c *Conn) RegisterContextMenuItem(ctx context.Context, m ContextMenuItem) (
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(c, m.RPC, sub.C(), sub.Unsubscribe), nil
+	return serveRPC(c, m.RPC, sub.C(), sub.Unsubscribe, c.Done), nil
 }
 
 // RegisterContextMenuItem is [Conn.RegisterContextMenuItem] on a Persistent:
@@ -88,5 +88,5 @@ func (p *Persistent) RegisterContextMenuItem(ctx context.Context, m ContextMenuI
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(p, m.RPC, sub.C(), sub.Unsubscribe), nil
+	return serveRPC(p, m.RPC, sub.C(), sub.Unsubscribe, p.currentConnGone), nil
 }

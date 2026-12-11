@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **A running RPC handler is cancelled when iTerm2 goes away.** Its context used to stay live
+  until `Unregister`, though nobody was left to take its answer. This covers functions, title
+  providers and context-menu items, on a `Conn` and on a `Persistent`; a call that arrives on the
+  new connection after a reconnect is served as before.
 - **A variable subscription delivers only its own variable.** With two or more on one connection,
   each also received the others' changes, from other variables, sessions and scopes.
 

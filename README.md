@@ -13,15 +13,12 @@ Documentation: <https://iterm2-go.taumatix.dev>
 > and byte-identical to iTerm2's own. No automated run has connected this library to a real
 > iTerm2: every test drives a fake that implements the protocol as read from iTerm2's source.
 > See [what is and is not verified](UPSTREAM.md#what-is-and-is-not-verified).
->
-> **Not yet released:** `main` carries iTerm2's protocol 1.24 (floating panes, parent tab groups,
-> opening a profile by GUID, context-menu submenus). v0.9.0 carries 1.19, and its `ListSessions`
-> does not return sessions in floating panes.
+
 
 ## Install
 
 ```sh
-go get github.com/taumatix/iterm2-go@v0.9.0
+go get github.com/taumatix/iterm2-go@v0.10.0
 ```
 
 Requires Go 1.27.1 or newer, macOS, and iTerm2 with the API enabled in

@@ -298,10 +298,12 @@ func (s *Server) Close() error {
 	var err error
 	s.closeOnce.Do(func() {
 		close(s.done)
-		s.CloseConnections()
+		// Stop listening before dropping the connections: a client that redials
+		// between the two would keep a connection nothing closes.
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
 		err = s.http.Shutdown(ctx)
+		s.CloseConnections()
 		// Removes the socket along with the directory Start made for it.
 		_ = os.RemoveAll(s.dir)
 	})

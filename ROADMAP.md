@@ -50,6 +50,35 @@ permission of its own? And does a per-session subscription survive a restart, wh
 whether iTerm2 restores sessions under their old ids? If it does not, a `DurableSubscription` for
 one session closes with `Err()` after every restart. Fold this into entry 1's live run.
 
+## 2b. Variable subscriptions receive each other's changes
+
+Symptom: a `Subscription` for one variable also delivers changes to other variables, sessions and
+scopes. Trigger: two or more `SubscribeVariableChanges` on one `Conn` or `Persistent`.
+Reproduced against the fake: a subscription for `jobName` on session `s1` received `path` on `s2`.
+`Subscription.matches` accepts any variable notification. Filter on scope, identifier and name.
+Until then a caller has to check `GetIdentifier()` and `GetName()`.
+
+## 2c. A re-registration iTerm2 refuses after a reconnect is silent
+
+Symptom: a function, title provider or context-menu item stops answering and the program is not
+told. Trigger: `Persistent` reconnects and iTerm2 refuses the registration. Established by reading
+`persistent.go` and `rpc.go`: the `DurableSubscription` closes with `Err()`, but `RPCRegistration`
+exposes no error and `Reconnect` carries one for tools only (`ToolErr`).
+
+## 2d. `Subscribe` with `SessionActive` delivers nothing
+
+Symptom: the subscription is accepted and its channel stays empty. Trigger: a keystroke, screen,
+prompt, custom-escape or location subscription whose `Session` is `iterm2.SessionActive`.
+Established by reading `Subscription.matches`, which compares the notification's real session id
+with the string `"active"`. Whether iTerm2 accepts `"active"` here is for entry 1. Either resolve
+it or refuse it in `Subscribe`.
+
+## 2e. A dropped connection does not cancel running handlers
+
+Symptom: an `RPC` handler's context stays live after its connection has gone. Trigger: iTerm2 quits
+while a handler is running, on a `Conn`, or on a `Persistent` before `Unregister`. Established by
+reading `serveRPC` in `rpc.go`: only `Unregister` cancels the context.
+
 ## 3. Split a pane relative to the tree
 
 v0.5.0 exposes the split tree read-only. `SplitPane` acts on one session (with `Before` and a
@@ -91,14 +120,17 @@ changed, so the answer to "does this matter" is still a manual diff. A check tha
 messages, fields and enum values would turn each protocol bump into a roadmap entry instead of an
 investigation.
 
-## 6. Sync `api.proto` to protocol 1.23 (floating panes, context-menu submenus)
+## 6. A floating pane cannot be told apart in a few calls
 
-Upstream `api.proto` moved from 5ed491d to fe8cbff7 (2026-10-12), additive only: `FloatingPane` and
-`Tab.floating_panes` / `floating_panes_hidden` (protocol 1.21, commit c77dbd25), and
-`ContextMenuItem.submenu` / `visible_when` (1.23). Copy the file, regenerate `apipb`, update the
-`sha`/`sha256` pins in `UPSTREAM.md`, then expose `submenu` and `visible_when` on
-`RegisterContextMenuItem` through additive options, and decide whether floating panes belong in the
-`Tab` / session-tree wrappers (a session in a float is not in `root`).
+Since protocol 1.24, a floating pane is listed in `Tab.FloatingSessions`. Not established: what
+iTerm2 answers when `SplitPane` is given a floating session, and whether a layout subscription
+fires when a pane starts or stops floating. Both need entry 1's real run.
+
+## 7. `ErrNotSupported` is exported and never returned
+
+Symptom: `errors.Is(err, ErrNotSupported)` is always false. Established by searching the code: it is
+declared in `errors.go` and used nowhere. Return it where iTerm2 reports something unavailable, or
+mark it deprecated. Removing it would break callers that compile against it.
 
 ## Done
 

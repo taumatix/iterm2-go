@@ -24,7 +24,7 @@ Documentation: <https://iterm2-go.taumatix.dev>
 go get github.com/taumatix/iterm2-go@v0.9.0
 ```
 
-Requires Go 1.27 or newer, macOS, and iTerm2 with the API enabled in
+Requires Go 1.27.1 or newer, macOS, and iTerm2 with the API enabled in
 **Settings → General → Magic → Enable Python API**. The setting's name says Python; it governs
 the socket, not the language.
 
@@ -243,7 +243,8 @@ contents, transactions — goes through `Conn.Do`. This reads the screen of a se
 resp, err := conn.Do(ctx, &apipb.ClientOriginatedMessage{
 	Submessage: &apipb.ClientOriginatedMessage_GetBufferRequest{
 		GetBufferRequest: &apipb.GetBufferRequest{
-			Session: proto.String(sessionID),
+			Session:   proto.String(sessionID),
+			LineRange: &apipb.LineRange{ScreenContentsOnly: proto.Bool(true)},
 		},
 	},
 })
@@ -256,10 +257,13 @@ without waiting for a typed wrapper here.
 
 | Error | Means |
 |---|---|
-| `ErrUnauthorized` | iTerm2 refused the handshake: the API is off, or the cookie was already spent. Cookies are single use. |
+| `ErrUnauthorized` | iTerm2 refused the handshake, for instance because the cookie was already spent. Cookies are single use. |
 | `ErrClosed` | The connection is gone, whether through `Close` or because iTerm2 quit. After a drop the error wraps `ErrClosed` and carries the cause, so `errors.Is(err, ErrClosed)` holds either way. |
-| `*APIError` | iTerm2 could not parse the request, or answered with something this package cannot read. |
+| `*APIError` | iTerm2 could not parse the request or answered with something this package cannot read, or the package refused the arguments before sending, such as an empty session id. |
 | `*StatusError` | A well-formed request iTerm2 declined. `Status` carries `api.proto`'s own spelling, so it can be looked up there. |
+
+With the API switched off there is no socket, so `Connect` tries the legacy TCP port and fails with
+a handshake error that is not `ErrUnauthorized`.
 
 ## Testing
 

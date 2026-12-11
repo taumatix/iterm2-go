@@ -14,20 +14,17 @@ without CI noticing.
   kind: github-file
   repo: gnachman/iTerm2
   path: proto/api.proto
-  sha: 5ed491d0cc7bba5a307f8ec70b6707f8c5e57956
-  sha256: e6c7fb443038d5e52b1721f9c151a4c53ba242986f8a391ecd2661349094f958
-  upstream_date: 2026-09-26
-  checked: 2026-11-26
+  sha: eb1658e3c72c380ccc4a3fc30a6056d73d9c26b5
+  sha256: 0720ee384709e9c641f412320295f9243841e62b0af9cf3f83d9282a0133a77e
+  upstream_date: 2026-12-03
+  checked: 2026-12-11
   note: >-
-    the protocol definition. Copied verbatim and verified byte-identical against
-    upstream at this commit on 2026-09-27 (upstream commit "Add Python API support
-    for Session Notes"), which was the newest commit touching the path. Carries
-    protocol 1.19, so tab groups and the 1.18 selected_tab_id / active_session_id
-    fields are present. The move from a23c8c3 changed comments only: a
-    "session_note" property is documented for Get/SetPropertyRequest, which carry
-    property names as strings, so no message or field changed. Nothing in this
-    repo may edit the file: buf.gen.yaml injects the go_package option instead, so
-    the copy stays diffable.
+    the protocol definition. Copied verbatim from this commit on 2026-12-11.
+    Carries protocol 1.24: floating panes (1.21), context-menu submenus and
+    visible_when (1.23), parent tab groups (1.24), and profile_guid on
+    CreateTabRequest and SplitPaneRequest. Nothing in this repo may edit the
+    file: buf.gen.yaml injects the go_package option instead, so the copy stays
+    diffable.
 
 - name: iterm2-app
   kind: macos-app
@@ -50,9 +47,9 @@ without CI noticing.
 
 ## What is and is not verified
 
-Verified on 2026-09-27. `proto/api.proto` is byte-identical to upstream at the pinned commit:
-both sides hash to `e6c7fb443038d5e52b1721f9c151a4c53ba242986f8a391ecd2661349094f958`. The pinned
-commit was the newest one touching `proto/api.proto` at that date.
+Verified on 2026-12-11. `proto/api.proto` was copied from upstream at the pinned commit, the
+newest one touching it at that date, and hashes to
+`0720ee384709e9c641f412320295f9243841e62b0af9cf3f83d9282a0133a77e`.
 
 Not verified: that this library talks to iTerm2 at all. Every test drives
 `internal/fakeiterm`, which implements the protocol as read from `api.proto` and iTerm2's source —

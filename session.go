@@ -126,6 +126,15 @@ type Tab struct {
 	// MinimizedSessions are panes the user has collapsed. They are not in
 	// Sessions.
 	MinimizedSessions []*Session
+
+	// FloatingSessions are the panes floating over the split panes, back to
+	// front. They are not in Sessions or the split tree. A floating pane's Frame
+	// is its position within the tab, in points from the top left, with y
+	// increasing downward. Reported from protocol 1.21.
+	FloatingSessions []*Session
+
+	// FloatingHidden reports whether the tab's floating panes are hidden.
+	FloatingHidden bool
 }
 
 // SplitTree returns how the tab's panes are arranged, or nil when iTerm2 sent
@@ -182,6 +191,14 @@ type TabGroup struct {
 	Color string
 
 	Collapsed bool
+
+	// ParentID is set when this group is nested inside another, and the three
+	// fields after it describe that parent. Nesting is one level deep. Reported
+	// from protocol 1.24.
+	ParentID        string
+	ParentName      string
+	ParentColor     string
+	ParentCollapsed bool
 }
 
 // Session is one pane.
@@ -209,6 +226,7 @@ func (h *Hierarchy) Sessions() []*Session {
 	for _, w := range h.Windows {
 		for _, t := range w.Tabs {
 			out = append(out, t.Sessions...)
+			out = append(out, t.FloatingSessions...)
 			out = append(out, t.MinimizedSessions...)
 		}
 	}
@@ -262,9 +280,11 @@ func (t *Tab) ActiveSession() *Session {
 	if t.ActiveSessionID == "" {
 		return nil
 	}
-	for _, s := range t.Sessions {
-		if s.ID == t.ActiveSessionID {
-			return s
+	for _, panes := range [][]*Session{t.Sessions, t.FloatingSessions} {
+		for _, s := range panes {
+			if s.ID == t.ActiveSessionID {
+				return s
+			}
 		}
 	}
 	return nil
@@ -303,9 +323,21 @@ func newHierarchy(c api, resp *apipb.ListSessionsResponse) *Hierarchy {
 					Color:     pt.GetTabGroupColor(),
 					Collapsed: pt.GetTabGroupCollapsed(),
 				}
+				if pt.TabGroupParentId != nil {
+					t.Group.ParentID = pt.GetTabGroupParentId()
+					t.Group.ParentName = pt.GetTabGroupParentName()
+					t.Group.ParentColor = pt.GetTabGroupParentColor()
+					t.Group.ParentCollapsed = pt.GetTabGroupParentCollapsed()
+				}
 			}
 			t.splitTree = newSplitNode(c, pt.GetRoot())
 			t.Sessions = t.splitTree.Panes()
+			for _, fp := range pt.GetFloatingPanes() {
+				if fp.GetSession() != nil {
+					t.FloatingSessions = append(t.FloatingSessions, newSession(c, fp.GetSession(), false))
+				}
+			}
+			t.FloatingHidden = pt.GetFloatingPanesHidden()
 			for _, ps := range pt.GetMinimizedSessions() {
 				t.MinimizedSessions = append(t.MinimizedSessions, newSession(c, ps, false))
 			}

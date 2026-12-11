@@ -20,7 +20,8 @@ asked for.
 ```go include=site_snippets_test.go#varchanges
 ```
 
-The check inside the loop matters when you hold more than one variable subscription.
+The check inside the loop matters up to v0.10.0, where every variable subscription receives every
+variable's changes. The main branch delivers each only its own; that is not yet released.
 
 ## Keep up
 

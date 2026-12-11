@@ -50,14 +50,6 @@ permission of its own? And does a per-session subscription survive a restart, wh
 whether iTerm2 restores sessions under their old ids? If it does not, a `DurableSubscription` for
 one session closes with `Err()` after every restart. Fold this into entry 1's live run.
 
-## 2b. Variable subscriptions receive each other's changes
-
-Symptom: a `Subscription` for one variable also delivers changes to other variables, sessions and
-scopes. Trigger: two or more `SubscribeVariableChanges` on one `Conn` or `Persistent`.
-Reproduced against the fake: a subscription for `jobName` on session `s1` received `path` on `s2`.
-`Subscription.matches` accepts any variable notification. Filter on scope, identifier and name.
-Until then a caller has to check `GetIdentifier()` and `GetName()`.
-
 ## 2c. A re-registration iTerm2 refuses after a reconnect is silent
 
 Symptom: a function, title provider or context-menu item stops answering and the program is not

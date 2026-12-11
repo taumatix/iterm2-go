@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
 ### Added
 
 - **Floating panes.** `ListSessions` did not return a session in a floating pane, because iTerm2
@@ -193,7 +195,8 @@ First release. A Go client for iTerm2's API, speaking its WebSocket protocol dir
   `ROADMAP.md` entry 2.
 - The split tree's shape is not exposed, only the flattened pane order. See `ROADMAP.md` entry 3.
 
-[Unreleased]: https://github.com/taumatix/iterm2-go/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/taumatix/iterm2-go/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/taumatix/iterm2-go/releases/tag/v0.10.0
 [0.3.0]: https://github.com/taumatix/iterm2-go/releases/tag/v0.3.0
 [0.2.0]: https://github.com/taumatix/iterm2-go/releases/tag/v0.2.0
 [0.1.0]: https://github.com/taumatix/iterm2-go/releases/tag/v0.1.0

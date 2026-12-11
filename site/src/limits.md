@@ -36,11 +36,10 @@ ITERM2_LIVE=1 go test -run TestLive -v ./...
 - No typed status-bar components.
 - `SplitPane` works on one session; it cannot split a whole column of the split tree.
 
-## Floating panes in v0.9.0
+## Floating panes before v0.10.0
 
-v0.9.0 carries iTerm2's protocol at version 1.19, so `ListSessions` does not return a session in a
-floating pane. The main branch carries 1.24 and returns them in `Tab.FloatingSessions`; it is not
-yet released.
+v0.9.0 and earlier do not return a session in a floating pane from `ListSessions`. Since v0.10.0
+they are in `Tab.FloatingSessions`.
 
 ## Versioning
 

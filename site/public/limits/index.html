@@ -60,7 +60,7 @@
   </aside>
   <article class="content">
     <h1>Limits and stability</h1>
-    <nav class="toc" aria-label="On this page"><a href="#not-tested-against-iterm2">Not tested against iTerm2</a><a href="#known-gaps">Known gaps</a><a href="#floating-panes-in-v090">Floating panes in v0.9.0</a><a href="#versioning">Versioning</a><a href="#upstream-pin">Upstream pin</a><a href="#licence">Licence</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#not-tested-against-iterm2">Not tested against iTerm2</a><a href="#known-gaps">Known gaps</a><a href="#floating-panes-before-v0100">Floating panes before v0.10.0</a><a href="#versioning">Versioning</a><a href="#upstream-pin">Upstream pin</a><a href="#licence">Licence</a></nav>
     <h2 id="not-tested-against-iterm2">Not tested against iTerm2</h2>
 <p>The test suite runs a stand-in iTerm2 on a real unix socket, with a real WebSocket upgrade, protocol
 buffer messages and the handshake checks read from iTerm2's source. The same author wrote both sides
@@ -93,10 +93,9 @@ main menu or session notes. Use <a href="/control/#anything-else-in-the-api"><co
 <li>No typed status-bar components.</li>
 <li><code>SplitPane</code> works on one session; it cannot split a whole column of the split tree.</li>
 </ul>
-<h2 id="floating-panes-in-v090">Floating panes in v0.9.0</h2>
-<p>v0.9.0 carries iTerm2's protocol at version 1.19, so <code>ListSessions</code> does not return a session in a
-floating pane. The main branch carries 1.24 and returns them in <code>Tab.FloatingSessions</code>; it is not
-yet released.</p>
+<h2 id="floating-panes-before-v0100">Floating panes before v0.10.0</h2>
+<p>v0.9.0 and earlier do not return a session in a floating pane from <code>ListSessions</code>. Since v0.10.0
+they are in <code>Tab.FloatingSessions</code>.</p>
 <h2 id="versioning">Versioning</h2>
 <p>Releases follow <a href="https://semver.org">semantic versioning</a> and are below 1.0, so a minor release may
 change the API. Read the

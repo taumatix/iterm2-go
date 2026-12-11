@@ -65,12 +65,6 @@ Established by reading `Subscription.matches`, which compares the notification's
 with the string `"active"`. Whether iTerm2 accepts `"active"` here is for entry 1. Either resolve
 it or refuse it in `Subscribe`.
 
-## 2e. A dropped connection does not cancel running handlers
-
-Symptom: an `RPC` handler's context stays live after its connection has gone. Trigger: iTerm2 quits
-while a handler is running, on a `Conn`, or on a `Persistent` before `Unregister`. Established by
-reading `serveRPC` in `rpc.go`: only `Unregister` cancels the context.
-
 ## 3. Split a pane relative to the tree
 
 v0.5.0 exposes the split tree read-only. `SplitPane` acts on one session (with `Before` and a

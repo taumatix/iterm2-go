@@ -245,3 +245,71 @@ func TestAnUnsubscribeNamesWhatItStops(t *testing.T) {
 	assert.Equal(t, "greet", unsubscribes[0].GetRpcRegistrationRequest().GetName(), "the RPC unsubscribe named no function")
 	assert.Equal(t, "jobName", unsubscribes[1].GetVariableMonitorRequest().GetName(), "the variable unsubscribe named no variable")
 }
+
+// A handler is working for a connection. When iTerm2 quits the call has nobody to answer, so its
+// context ends, rather than staying live until Unregister.
+func handlerThatWaitsForItsContext(started chan<- struct{}, ended chan<- error) iterm2.RPC {
+	slow := greet
+	slow.Name = "slow"
+	slow.Handler = func(ctx context.Context, _ map[string]json.RawMessage) (any, error) {
+		started <- struct{}{}
+		<-ctx.Done()
+		ended <- ctx.Err()
+		return nil, ctx.Err()
+	}
+	return slow
+}
+
+func TestARunningHandlerIsCancelledWhenTheConnectionDrops(t *testing.T) {
+	host := newRPCHost()
+	srv := startFake(t, host.option())
+	conn := connect(t, srv)
+	started, ended := make(chan struct{}, 1), make(chan error, 1)
+	reg, err := conn.RegisterRPC(testContext(t), handlerThatWaitsForItsContext(started, ended))
+	require.NoError(t, err)
+	defer reg.Unregister(testContext(t))
+	require.NoError(t, srv.Notify(testContext(t), call("req-slow", "slow", nil)))
+	<-started
+
+	srv.CloseConnections()
+
+	select {
+	case err := <-ended:
+		assert.ErrorIs(t, err, context.Canceled)
+	case <-time.After(5 * time.Second):
+		t.Fatal("the handler's context outlived its connection")
+	}
+}
+
+func TestAPersistentHandlerIsCancelledWhenItsConnectionDropsAndTheNextCallStillRuns(t *testing.T) {
+	host := newRPCHost()
+	srv := startFake(t, host.option())
+	p := connectPersistent(t, srv)
+	started, ended := make(chan struct{}, 2), make(chan error, 2)
+	reg, err := p.RegisterRPC(testContext(t), handlerThatWaitsForItsContext(started, ended))
+	require.NoError(t, err)
+	defer reg.Unregister(testContext(t))
+	require.NoError(t, srv.Notify(testContext(t), call("req-slow", "slow", nil)))
+	<-started
+
+	srv.CloseConnections()
+	select {
+	case err := <-ended:
+		assert.ErrorIs(t, err, context.Canceled)
+	case <-time.After(5 * time.Second):
+		t.Fatal("the handler's context outlived its connection")
+	}
+	nextReconnect(t, p)
+
+	require.NoError(t, srv.Notify(testContext(t), call("req-slow-2", "slow", nil)))
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("a call on the new connection was not served")
+	}
+	select {
+	case err := <-ended:
+		t.Fatalf("a call on the live connection was cancelled: %v", err)
+	case <-time.After(300 * time.Millisecond):
+	}
+}

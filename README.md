@@ -14,9 +14,9 @@ Documentation: <https://iterm2-go.taumatix.dev>
 > iTerm2: every test drives a fake that implements the protocol as read from iTerm2's source.
 > See [what is and is not verified](UPSTREAM.md#what-is-and-is-not-verified).
 >
-> **Upstream note (2026-11-13):** iTerm2's `api.proto` has since moved to protocol 1.23 — additive
-> only (floating panes, context-menu `submenu` / `visible_when`). It is a small sync, queued as
-> [ROADMAP entry 6](ROADMAP.md); until then those fields are absent from this library.
+> **Not yet released:** `main` carries iTerm2's protocol 1.24 (floating panes, parent tab groups,
+> opening a profile by GUID, context-menu submenus). v0.9.0 carries 1.19, and its `ListSessions`
+> does not return sessions in floating panes.
 
 ## Install
 

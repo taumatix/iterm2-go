@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Floating panes.** `ListSessions` did not return a session in a floating pane, because iTerm2
+  keeps it outside the tab's split tree. Such sessions are now in `Tab.FloatingSessions`, back to
+  front, and in `Hierarchy.Sessions()`; `Tab.ActiveSession` finds one. `Tab.Sessions` is unchanged.
+- `TabGroup.ParentID`, `ParentName`, `ParentColor` and `ParentCollapsed` for a nested tab group.
+- `CreateTabOptions.ProfileGUID` and `SplitPaneOptions.ProfileGUID`.
+- `ContextMenuItem.Submenu` and `VisibleWhen`.
+- The vendored `api.proto` is protocol 1.24, up from 1.19.
+
 ## [0.9.0] - 2026-10-05
 
 ### Added

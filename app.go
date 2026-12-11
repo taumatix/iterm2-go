@@ -38,6 +38,13 @@ type CreateTabOptions struct {
 	// ProfileName selects the profile. Empty uses the default profile.
 	ProfileName string
 
+	// ProfileGUID selects the profile by GUID instead: one from Settings, or a
+	// session's own modified copy, which the new session then gets with its
+	// local changes. Setting it with ProfileName is answered with
+	// CONFLICTING_PROFILE_SOURCES. An iTerm2 that predates the field ignores it
+	// and uses ProfileName or the default.
+	ProfileGUID string
+
 	// WindowID puts the tab in an existing window. Empty creates a new window.
 	WindowID string
 
@@ -85,6 +92,9 @@ func (c api) CreateTab(ctx context.Context, opts CreateTabOptions) (*NewTab, err
 	req := &apipb.CreateTabRequest{}
 	if opts.ProfileName != "" {
 		req.ProfileName = proto.String(opts.ProfileName)
+	}
+	if opts.ProfileGUID != "" {
+		req.ProfileGuid = proto.String(opts.ProfileGUID)
 	}
 	if opts.WindowID != "" {
 		req.WindowId = proto.String(opts.WindowID)
@@ -164,6 +174,11 @@ type SplitPaneOptions struct {
 	// ProfileName selects the profile. Empty uses the default profile.
 	ProfileName string
 
+	// ProfileGUID selects the profile by GUID instead; see
+	// [CreateTabOptions.ProfileGUID]. iTerm2 ignores both when splitting a tmux
+	// pane, which gets the tmux profile.
+	ProfileGUID string
+
 	// CustomProfileProperties overrides profile settings for the new session
 	// only. Values are JSON; see [CreateTabOptions.CustomProfileProperties].
 	CustomProfileProperties map[string]string
@@ -185,6 +200,9 @@ func (c api) SplitPane(ctx context.Context, sessionID string, opts SplitPaneOpti
 	}
 	if opts.ProfileName != "" {
 		req.ProfileName = proto.String(opts.ProfileName)
+	}
+	if opts.ProfileGUID != "" {
+		req.ProfileGuid = proto.String(opts.ProfileGUID)
 	}
 	req.CustomProfileProperties = profileProperties(opts.CustomProfileProperties)
 

@@ -850,6 +850,20 @@ message RPCRegistrationRequest {
   message ContextMenuAttributes {
     optional string display_name = 1;
     optional string unique_identifier = 2;
+
+    // If set, the item appears in a submenu with this title. Items from any
+    // script that share a submenu title are grouped together. Added in
+    // protocol 1.23.
+    optional string submenu = 3;
+
+    // If set, an expression evaluated in the clicked session's scope when the
+    // menu opens. The item is shown only if it evaluates to a boolean or
+    // number that is true or nonzero; a string result (even "1") hides it, as
+    // do undefined variables and errors. To test a flag that may have been set
+    // from the shell (and so be a string), compare it: `user.flag == 1`. It must not call functions, since it
+    // is evaluated synchronously. When unset the item is always shown. Added
+    // in protocol 1.23.
+    optional string visible_when = 4;
   }
 
   oneof RoleSpecificAttributes {
@@ -1591,6 +1605,13 @@ message SplitTreeNode {
   }
 }
 
+// A pane that floats over its tab's split panes. Added in protocol 1.21.
+message FloatingPane {
+  // The session's frame is the float's frame in the tab, in points, with the
+  // origin at the tab's top left and y increasing downward.
+  optional SessionSummary session = 1;
+}
+
 message ListSessionsResponse {
   message Window {
     repeated Tab tabs = 1;
@@ -1620,6 +1641,19 @@ message ListSessionsResponse {
     optional string tab_group_name = 9;
     optional string tab_group_color = 10;
     optional bool tab_group_collapsed = 11;
+    // The tab's floating panes, back to front. Their sessions are not in
+    // `root`. Added in protocol 1.21.
+    repeated FloatingPane floating_panes = 12;
+    // Whether the tab's floating panes are hidden. Added in protocol 1.21.
+    optional bool floating_panes_hidden = 13;
+    // When the tab's group is a sub-group, the definition of its parent group.
+    // Nesting is one level deep. All of a parent's sub-group tabs carry the
+    // same parent values. tab_group_parent_id is unset for a top-level group;
+    // the other three are meaningful only when it is set. Added in protocol 1.24.
+    optional string tab_group_parent_id = 14;
+    optional string tab_group_parent_name = 15;
+    optional string tab_group_parent_color = 16;
+    optional bool tab_group_parent_collapsed = 17;
   }
   repeated Window windows = 1;
   repeated SessionSummary buried_sessions = 2;
@@ -1645,6 +1679,12 @@ message CreateTabRequest {
   // bring its window to the front. Unset or true preserves the default
   // behavior (select the new tab and order its window front).
   optional bool select_tab = 6;
+
+  // The GUID of the profile to use. This may be the GUID of a profile in Settings, or of a
+  // session's own modified copy of its profile, which gives the new session that copy, local
+  // changes included, like Shell > New Tab with Current Profile. Mutually exclusive with
+  // profile_name.
+  optional string profile_guid = 7;
 }
 
 message CreateTabResponse {
@@ -1656,6 +1696,10 @@ message CreateTabResponse {
     INVALID_TAB_INDEX = 3;
     // A $$VAR$$ substitution was not provided by the user.
     MISSING_SUBSTITUTION = 4;
+    // No profile has the GUID given in profile_guid.
+    INVALID_PROFILE_GUID = 5;
+    // Both profile_name and profile_guid were set.
+    CONFLICTING_PROFILE_SOURCES = 6;
   }
   optional Status status = 1;
   optional string window_id = 2;
@@ -1681,6 +1725,12 @@ message SplitPaneRequest {
 
   // Modifies the profile to customize its behavior just for this session.
   repeated ProfileProperty custom_profile_properties = 5;
+
+  // The GUID of the profile to use. This may be the GUID of a profile in Settings, or of a
+  // session's own modified copy of its profile (which need not be the session being split).
+  // Mutually exclusive with profile_name. Ignored, like profile_name and
+  // custom_profile_properties, when splitting a tmux pane, which always gets the tmux profile.
+  optional string profile_guid = 6;
 }
 
 message SplitPaneResponse {
@@ -1694,6 +1744,10 @@ message SplitPaneResponse {
     CANNOT_SPLIT = 3;
     // Couldn't decode JSON
     MALFORMED_CUSTOM_PROFILE_PROPERTY = 4;
+    // No profile has the GUID given in profile_guid.
+    INVALID_PROFILE_GUID = 5;
+    // Both profile_name and profile_guid were set.
+    CONFLICTING_PROFILE_SOURCES = 6;
   }
   optional Status status = 1;
 

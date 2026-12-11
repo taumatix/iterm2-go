@@ -2814,6 +2814,10 @@ const (
 	CreateTabResponse_INVALID_TAB_INDEX CreateTabResponse_Status = 3
 	// A $$VAR$$ substitution was not provided by the user.
 	CreateTabResponse_MISSING_SUBSTITUTION CreateTabResponse_Status = 4
+	// No profile has the GUID given in profile_guid.
+	CreateTabResponse_INVALID_PROFILE_GUID CreateTabResponse_Status = 5
+	// Both profile_name and profile_guid were set.
+	CreateTabResponse_CONFLICTING_PROFILE_SOURCES CreateTabResponse_Status = 6
 )
 
 // Enum value maps for CreateTabResponse_Status.
@@ -2824,13 +2828,17 @@ var (
 		2: "INVALID_WINDOW_ID",
 		3: "INVALID_TAB_INDEX",
 		4: "MISSING_SUBSTITUTION",
+		5: "INVALID_PROFILE_GUID",
+		6: "CONFLICTING_PROFILE_SOURCES",
 	}
 	CreateTabResponse_Status_value = map[string]int32{
-		"OK":                   0,
-		"INVALID_PROFILE_NAME": 1,
-		"INVALID_WINDOW_ID":    2,
-		"INVALID_TAB_INDEX":    3,
-		"MISSING_SUBSTITUTION": 4,
+		"OK":                          0,
+		"INVALID_PROFILE_NAME":        1,
+		"INVALID_WINDOW_ID":           2,
+		"INVALID_TAB_INDEX":           3,
+		"MISSING_SUBSTITUTION":        4,
+		"INVALID_PROFILE_GUID":        5,
+		"CONFLICTING_PROFILE_SOURCES": 6,
 	}
 )
 
@@ -2868,7 +2876,7 @@ func (x *CreateTabResponse_Status) UnmarshalJSON(b []byte) error {
 
 // Deprecated: Use CreateTabResponse_Status.Descriptor instead.
 func (CreateTabResponse_Status) EnumDescriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{113, 0}
+	return file_api_proto_rawDescGZIP(), []int{114, 0}
 }
 
 type SplitPaneRequest_SplitDirection int32
@@ -2924,7 +2932,7 @@ func (x *SplitPaneRequest_SplitDirection) UnmarshalJSON(b []byte) error {
 
 // Deprecated: Use SplitPaneRequest_SplitDirection.Descriptor instead.
 func (SplitPaneRequest_SplitDirection) EnumDescriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{114, 0}
+	return file_api_proto_rawDescGZIP(), []int{115, 0}
 }
 
 type SplitPaneResponse_Status int32
@@ -2939,6 +2947,10 @@ const (
 	SplitPaneResponse_CANNOT_SPLIT SplitPaneResponse_Status = 3
 	// Couldn't decode JSON
 	SplitPaneResponse_MALFORMED_CUSTOM_PROFILE_PROPERTY SplitPaneResponse_Status = 4
+	// No profile has the GUID given in profile_guid.
+	SplitPaneResponse_INVALID_PROFILE_GUID SplitPaneResponse_Status = 5
+	// Both profile_name and profile_guid were set.
+	SplitPaneResponse_CONFLICTING_PROFILE_SOURCES SplitPaneResponse_Status = 6
 )
 
 // Enum value maps for SplitPaneResponse_Status.
@@ -2949,6 +2961,8 @@ var (
 		2: "INVALID_PROFILE_NAME",
 		3: "CANNOT_SPLIT",
 		4: "MALFORMED_CUSTOM_PROFILE_PROPERTY",
+		5: "INVALID_PROFILE_GUID",
+		6: "CONFLICTING_PROFILE_SOURCES",
 	}
 	SplitPaneResponse_Status_value = map[string]int32{
 		"OK":                                0,
@@ -2956,6 +2970,8 @@ var (
 		"INVALID_PROFILE_NAME":              2,
 		"CANNOT_SPLIT":                      3,
 		"MALFORMED_CUSTOM_PROFILE_PROPERTY": 4,
+		"INVALID_PROFILE_GUID":              5,
+		"CONFLICTING_PROFILE_SOURCES":       6,
 	}
 )
 
@@ -2993,7 +3009,7 @@ func (x *SplitPaneResponse_Status) UnmarshalJSON(b []byte) error {
 
 // Deprecated: Use SplitPaneResponse_Status.Descriptor instead.
 func (SplitPaneResponse_Status) EnumDescriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{115, 0}
+	return file_api_proto_rawDescGZIP(), []int{116, 0}
 }
 
 // All requests are wrapped in this message. This encoded message is the entirety of the payload
@@ -11681,6 +11697,53 @@ func (x *SplitTreeNode) GetLinks() []*SplitTreeNode_SplitTreeLink {
 	return nil
 }
 
+// A pane that floats over its tab's split panes. Added in protocol 1.21.
+type FloatingPane struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The session's frame is the float's frame in the tab, in points, with the
+	// origin at the tab's top left and y increasing downward.
+	Session       *SessionSummary `protobuf:"bytes,1,opt,name=session" json:"session,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FloatingPane) Reset() {
+	*x = FloatingPane{}
+	mi := &file_api_proto_msgTypes[111]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FloatingPane) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FloatingPane) ProtoMessage() {}
+
+func (x *FloatingPane) ProtoReflect() protoreflect.Message {
+	mi := &file_api_proto_msgTypes[111]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FloatingPane.ProtoReflect.Descriptor instead.
+func (*FloatingPane) Descriptor() ([]byte, []int) {
+	return file_api_proto_rawDescGZIP(), []int{111}
+}
+
+func (x *FloatingPane) GetSession() *SessionSummary {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
 type ListSessionsResponse struct {
 	state          protoimpl.MessageState         `protogen:"open.v1"`
 	Windows        []*ListSessionsResponse_Window `protobuf:"bytes,1,rep,name=windows" json:"windows,omitempty"`
@@ -11691,7 +11754,7 @@ type ListSessionsResponse struct {
 
 func (x *ListSessionsResponse) Reset() {
 	*x = ListSessionsResponse{}
-	mi := &file_api_proto_msgTypes[111]
+	mi := &file_api_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11703,7 +11766,7 @@ func (x *ListSessionsResponse) String() string {
 func (*ListSessionsResponse) ProtoMessage() {}
 
 func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[111]
+	mi := &file_api_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11716,7 +11779,7 @@ func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{111}
+	return file_api_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *ListSessionsResponse) GetWindows() []*ListSessionsResponse_Window {
@@ -11750,14 +11813,19 @@ type CreateTabRequest struct {
 	// If false, create the tab in the background: do not select it and do not
 	// bring its window to the front. Unset or true preserves the default
 	// behavior (select the new tab and order its window front).
-	SelectTab     *bool `protobuf:"varint,6,opt,name=select_tab,json=selectTab" json:"select_tab,omitempty"`
+	SelectTab *bool `protobuf:"varint,6,opt,name=select_tab,json=selectTab" json:"select_tab,omitempty"`
+	// The GUID of the profile to use. This may be the GUID of a profile in Settings, or of a
+	// session's own modified copy of its profile, which gives the new session that copy, local
+	// changes included, like Shell > New Tab with Current Profile. Mutually exclusive with
+	// profile_name.
+	ProfileGuid   *string `protobuf:"bytes,7,opt,name=profile_guid,json=profileGuid" json:"profile_guid,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateTabRequest) Reset() {
 	*x = CreateTabRequest{}
-	mi := &file_api_proto_msgTypes[112]
+	mi := &file_api_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11769,7 +11837,7 @@ func (x *CreateTabRequest) String() string {
 func (*CreateTabRequest) ProtoMessage() {}
 
 func (x *CreateTabRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[112]
+	mi := &file_api_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11782,7 +11850,7 @@ func (x *CreateTabRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTabRequest.ProtoReflect.Descriptor instead.
 func (*CreateTabRequest) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{112}
+	return file_api_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *CreateTabRequest) GetProfileName() string {
@@ -11828,6 +11896,13 @@ func (x *CreateTabRequest) GetSelectTab() bool {
 	return false
 }
 
+func (x *CreateTabRequest) GetProfileGuid() string {
+	if x != nil && x.ProfileGuid != nil {
+		return *x.ProfileGuid
+	}
+	return ""
+}
+
 type CreateTabResponse struct {
 	state         protoimpl.MessageState    `protogen:"open.v1"`
 	Status        *CreateTabResponse_Status `protobuf:"varint,1,opt,name=status,enum=iterm2.CreateTabResponse_Status" json:"status,omitempty"`
@@ -11840,7 +11915,7 @@ type CreateTabResponse struct {
 
 func (x *CreateTabResponse) Reset() {
 	*x = CreateTabResponse{}
-	mi := &file_api_proto_msgTypes[113]
+	mi := &file_api_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11852,7 +11927,7 @@ func (x *CreateTabResponse) String() string {
 func (*CreateTabResponse) ProtoMessage() {}
 
 func (x *CreateTabResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[113]
+	mi := &file_api_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11865,7 +11940,7 @@ func (x *CreateTabResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTabResponse.ProtoReflect.Descriptor instead.
 func (*CreateTabResponse) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{113}
+	return file_api_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *CreateTabResponse) GetStatus() CreateTabResponse_Status {
@@ -11907,8 +11982,13 @@ type SplitPaneRequest struct {
 	ProfileName *string `protobuf:"bytes,4,opt,name=profile_name,json=profileName" json:"profile_name,omitempty"`
 	// Modifies the profile to customize its behavior just for this session.
 	CustomProfileProperties []*ProfileProperty `protobuf:"bytes,5,rep,name=custom_profile_properties,json=customProfileProperties" json:"custom_profile_properties,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// The GUID of the profile to use. This may be the GUID of a profile in Settings, or of a
+	// session's own modified copy of its profile (which need not be the session being split).
+	// Mutually exclusive with profile_name. Ignored, like profile_name and
+	// custom_profile_properties, when splitting a tmux pane, which always gets the tmux profile.
+	ProfileGuid   *string `protobuf:"bytes,6,opt,name=profile_guid,json=profileGuid" json:"profile_guid,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 // Default values for SplitPaneRequest fields.
@@ -11918,7 +11998,7 @@ const (
 
 func (x *SplitPaneRequest) Reset() {
 	*x = SplitPaneRequest{}
-	mi := &file_api_proto_msgTypes[114]
+	mi := &file_api_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11930,7 +12010,7 @@ func (x *SplitPaneRequest) String() string {
 func (*SplitPaneRequest) ProtoMessage() {}
 
 func (x *SplitPaneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[114]
+	mi := &file_api_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11943,7 +12023,7 @@ func (x *SplitPaneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SplitPaneRequest.ProtoReflect.Descriptor instead.
 func (*SplitPaneRequest) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{114}
+	return file_api_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *SplitPaneRequest) GetSession() string {
@@ -11981,6 +12061,13 @@ func (x *SplitPaneRequest) GetCustomProfileProperties() []*ProfileProperty {
 	return nil
 }
 
+func (x *SplitPaneRequest) GetProfileGuid() string {
+	if x != nil && x.ProfileGuid != nil {
+		return *x.ProfileGuid
+	}
+	return ""
+}
+
 type SplitPaneResponse struct {
 	state  protoimpl.MessageState    `protogen:"open.v1"`
 	Status *SplitPaneResponse_Status `protobuf:"varint,1,opt,name=status,enum=iterm2.SplitPaneResponse_Status" json:"status,omitempty"`
@@ -11995,7 +12082,7 @@ type SplitPaneResponse struct {
 
 func (x *SplitPaneResponse) Reset() {
 	*x = SplitPaneResponse{}
-	mi := &file_api_proto_msgTypes[115]
+	mi := &file_api_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12007,7 +12094,7 @@ func (x *SplitPaneResponse) String() string {
 func (*SplitPaneResponse) ProtoMessage() {}
 
 func (x *SplitPaneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[115]
+	mi := &file_api_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12020,7 +12107,7 @@ func (x *SplitPaneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SplitPaneResponse.ProtoReflect.Descriptor instead.
 func (*SplitPaneResponse) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{115}
+	return file_api_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *SplitPaneResponse) GetStatus() SplitPaneResponse_Status {
@@ -12046,7 +12133,7 @@ type InvokeFunctionRequest_Tab struct {
 
 func (x *InvokeFunctionRequest_Tab) Reset() {
 	*x = InvokeFunctionRequest_Tab{}
-	mi := &file_api_proto_msgTypes[116]
+	mi := &file_api_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12058,7 +12145,7 @@ func (x *InvokeFunctionRequest_Tab) String() string {
 func (*InvokeFunctionRequest_Tab) ProtoMessage() {}
 
 func (x *InvokeFunctionRequest_Tab) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[116]
+	mi := &file_api_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12090,7 +12177,7 @@ type InvokeFunctionRequest_Session struct {
 
 func (x *InvokeFunctionRequest_Session) Reset() {
 	*x = InvokeFunctionRequest_Session{}
-	mi := &file_api_proto_msgTypes[117]
+	mi := &file_api_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12102,7 +12189,7 @@ func (x *InvokeFunctionRequest_Session) String() string {
 func (*InvokeFunctionRequest_Session) ProtoMessage() {}
 
 func (x *InvokeFunctionRequest_Session) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[117]
+	mi := &file_api_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12134,7 +12221,7 @@ type InvokeFunctionRequest_Window struct {
 
 func (x *InvokeFunctionRequest_Window) Reset() {
 	*x = InvokeFunctionRequest_Window{}
-	mi := &file_api_proto_msgTypes[118]
+	mi := &file_api_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12146,7 +12233,7 @@ func (x *InvokeFunctionRequest_Window) String() string {
 func (*InvokeFunctionRequest_Window) ProtoMessage() {}
 
 func (x *InvokeFunctionRequest_Window) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[118]
+	mi := &file_api_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12177,7 +12264,7 @@ type InvokeFunctionRequest_App struct {
 
 func (x *InvokeFunctionRequest_App) Reset() {
 	*x = InvokeFunctionRequest_App{}
-	mi := &file_api_proto_msgTypes[119]
+	mi := &file_api_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12189,7 +12276,7 @@ func (x *InvokeFunctionRequest_App) String() string {
 func (*InvokeFunctionRequest_App) ProtoMessage() {}
 
 func (x *InvokeFunctionRequest_App) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[119]
+	mi := &file_api_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12224,7 +12311,7 @@ type InvokeFunctionRequest_Method struct {
 
 func (x *InvokeFunctionRequest_Method) Reset() {
 	*x = InvokeFunctionRequest_Method{}
-	mi := &file_api_proto_msgTypes[120]
+	mi := &file_api_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12236,7 +12323,7 @@ func (x *InvokeFunctionRequest_Method) String() string {
 func (*InvokeFunctionRequest_Method) ProtoMessage() {}
 
 func (x *InvokeFunctionRequest_Method) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[120]
+	mi := &file_api_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12269,7 +12356,7 @@ type InvokeFunctionResponse_Error struct {
 
 func (x *InvokeFunctionResponse_Error) Reset() {
 	*x = InvokeFunctionResponse_Error{}
-	mi := &file_api_proto_msgTypes[121]
+	mi := &file_api_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12281,7 +12368,7 @@ func (x *InvokeFunctionResponse_Error) String() string {
 func (*InvokeFunctionResponse_Error) ProtoMessage() {}
 
 func (x *InvokeFunctionResponse_Error) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[121]
+	mi := &file_api_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12320,7 +12407,7 @@ type InvokeFunctionResponse_Success struct {
 
 func (x *InvokeFunctionResponse_Success) Reset() {
 	*x = InvokeFunctionResponse_Success{}
-	mi := &file_api_proto_msgTypes[122]
+	mi := &file_api_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12332,7 +12419,7 @@ func (x *InvokeFunctionResponse_Success) String() string {
 func (*InvokeFunctionResponse_Success) ProtoMessage() {}
 
 func (x *InvokeFunctionResponse_Success) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[122]
+	mi := &file_api_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12364,7 +12451,7 @@ type CloseRequest_CloseTabs struct {
 
 func (x *CloseRequest_CloseTabs) Reset() {
 	*x = CloseRequest_CloseTabs{}
-	mi := &file_api_proto_msgTypes[123]
+	mi := &file_api_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12376,7 +12463,7 @@ func (x *CloseRequest_CloseTabs) String() string {
 func (*CloseRequest_CloseTabs) ProtoMessage() {}
 
 func (x *CloseRequest_CloseTabs) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[123]
+	mi := &file_api_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12408,7 +12495,7 @@ type CloseRequest_CloseSessions struct {
 
 func (x *CloseRequest_CloseSessions) Reset() {
 	*x = CloseRequest_CloseSessions{}
-	mi := &file_api_proto_msgTypes[124]
+	mi := &file_api_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12420,7 +12507,7 @@ func (x *CloseRequest_CloseSessions) String() string {
 func (*CloseRequest_CloseSessions) ProtoMessage() {}
 
 func (x *CloseRequest_CloseSessions) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[124]
+	mi := &file_api_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12452,7 +12539,7 @@ type CloseRequest_CloseWindows struct {
 
 func (x *CloseRequest_CloseWindows) Reset() {
 	*x = CloseRequest_CloseWindows{}
-	mi := &file_api_proto_msgTypes[125]
+	mi := &file_api_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12464,7 +12551,7 @@ func (x *CloseRequest_CloseWindows) String() string {
 func (*CloseRequest_CloseWindows) ProtoMessage() {}
 
 func (x *CloseRequest_CloseWindows) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[125]
+	mi := &file_api_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12498,7 +12585,7 @@ type StatusBarComponentRequest_OpenPopover struct {
 
 func (x *StatusBarComponentRequest_OpenPopover) Reset() {
 	*x = StatusBarComponentRequest_OpenPopover{}
-	mi := &file_api_proto_msgTypes[126]
+	mi := &file_api_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12510,7 +12597,7 @@ func (x *StatusBarComponentRequest_OpenPopover) String() string {
 func (*StatusBarComponentRequest_OpenPopover) ProtoMessage() {}
 
 func (x *StatusBarComponentRequest_OpenPopover) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[126]
+	mi := &file_api_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12556,7 +12643,7 @@ type SelectionRequest_GetSelectionRequest struct {
 
 func (x *SelectionRequest_GetSelectionRequest) Reset() {
 	*x = SelectionRequest_GetSelectionRequest{}
-	mi := &file_api_proto_msgTypes[127]
+	mi := &file_api_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12568,7 +12655,7 @@ func (x *SelectionRequest_GetSelectionRequest) String() string {
 func (*SelectionRequest_GetSelectionRequest) ProtoMessage() {}
 
 func (x *SelectionRequest_GetSelectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[127]
+	mi := &file_api_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12601,7 +12688,7 @@ type SelectionRequest_SetSelectionRequest struct {
 
 func (x *SelectionRequest_SetSelectionRequest) Reset() {
 	*x = SelectionRequest_SetSelectionRequest{}
-	mi := &file_api_proto_msgTypes[128]
+	mi := &file_api_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12613,7 +12700,7 @@ func (x *SelectionRequest_SetSelectionRequest) String() string {
 func (*SelectionRequest_SetSelectionRequest) ProtoMessage() {}
 
 func (x *SelectionRequest_SetSelectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[128]
+	mi := &file_api_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12652,7 +12739,7 @@ type SelectionResponse_GetSelectionResponse struct {
 
 func (x *SelectionResponse_GetSelectionResponse) Reset() {
 	*x = SelectionResponse_GetSelectionResponse{}
-	mi := &file_api_proto_msgTypes[129]
+	mi := &file_api_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12664,7 +12751,7 @@ func (x *SelectionResponse_GetSelectionResponse) String() string {
 func (*SelectionResponse_GetSelectionResponse) ProtoMessage() {}
 
 func (x *SelectionResponse_GetSelectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[129]
+	mi := &file_api_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12695,7 +12782,7 @@ type SelectionResponse_SetSelectionResponse struct {
 
 func (x *SelectionResponse_SetSelectionResponse) Reset() {
 	*x = SelectionResponse_SetSelectionResponse{}
-	mi := &file_api_proto_msgTypes[130]
+	mi := &file_api_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12707,7 +12794,7 @@ func (x *SelectionResponse_SetSelectionResponse) String() string {
 func (*SelectionResponse_SetSelectionResponse) ProtoMessage() {}
 
 func (x *SelectionResponse_SetSelectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[130]
+	mi := &file_api_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12731,7 +12818,7 @@ type ColorPresetRequest_ListPresets struct {
 
 func (x *ColorPresetRequest_ListPresets) Reset() {
 	*x = ColorPresetRequest_ListPresets{}
-	mi := &file_api_proto_msgTypes[131]
+	mi := &file_api_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12743,7 +12830,7 @@ func (x *ColorPresetRequest_ListPresets) String() string {
 func (*ColorPresetRequest_ListPresets) ProtoMessage() {}
 
 func (x *ColorPresetRequest_ListPresets) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[131]
+	mi := &file_api_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12768,7 +12855,7 @@ type ColorPresetRequest_GetPreset struct {
 
 func (x *ColorPresetRequest_GetPreset) Reset() {
 	*x = ColorPresetRequest_GetPreset{}
-	mi := &file_api_proto_msgTypes[132]
+	mi := &file_api_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12780,7 +12867,7 @@ func (x *ColorPresetRequest_GetPreset) String() string {
 func (*ColorPresetRequest_GetPreset) ProtoMessage() {}
 
 func (x *ColorPresetRequest_GetPreset) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[132]
+	mi := &file_api_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12812,7 +12899,7 @@ type ColorPresetResponse_ListPresets struct {
 
 func (x *ColorPresetResponse_ListPresets) Reset() {
 	*x = ColorPresetResponse_ListPresets{}
-	mi := &file_api_proto_msgTypes[133]
+	mi := &file_api_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12824,7 +12911,7 @@ func (x *ColorPresetResponse_ListPresets) String() string {
 func (*ColorPresetResponse_ListPresets) ProtoMessage() {}
 
 func (x *ColorPresetResponse_ListPresets) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[133]
+	mi := &file_api_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12856,7 +12943,7 @@ type ColorPresetResponse_GetPreset struct {
 
 func (x *ColorPresetResponse_GetPreset) Reset() {
 	*x = ColorPresetResponse_GetPreset{}
-	mi := &file_api_proto_msgTypes[134]
+	mi := &file_api_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12868,7 +12955,7 @@ func (x *ColorPresetResponse_GetPreset) String() string {
 func (*ColorPresetResponse_GetPreset) ProtoMessage() {}
 
 func (x *ColorPresetResponse_GetPreset) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[134]
+	mi := &file_api_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12905,7 +12992,7 @@ type ColorPresetResponse_GetPreset_ColorSetting struct {
 
 func (x *ColorPresetResponse_GetPreset_ColorSetting) Reset() {
 	*x = ColorPresetResponse_GetPreset_ColorSetting{}
-	mi := &file_api_proto_msgTypes[135]
+	mi := &file_api_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12917,7 +13004,7 @@ func (x *ColorPresetResponse_GetPreset_ColorSetting) String() string {
 func (*ColorPresetResponse_GetPreset_ColorSetting) ProtoMessage() {}
 
 func (x *ColorPresetResponse_GetPreset_ColorSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[135]
+	mi := &file_api_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12990,7 +13077,7 @@ type PreferencesRequest_Request struct {
 
 func (x *PreferencesRequest_Request) Reset() {
 	*x = PreferencesRequest_Request{}
-	mi := &file_api_proto_msgTypes[136]
+	mi := &file_api_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13002,7 +13089,7 @@ func (x *PreferencesRequest_Request) String() string {
 func (*PreferencesRequest_Request) ProtoMessage() {}
 
 func (x *PreferencesRequest_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[136]
+	mi := &file_api_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13099,7 +13186,7 @@ type PreferencesRequest_Request_SetPreference struct {
 
 func (x *PreferencesRequest_Request_SetPreference) Reset() {
 	*x = PreferencesRequest_Request_SetPreference{}
-	mi := &file_api_proto_msgTypes[137]
+	mi := &file_api_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13111,7 +13198,7 @@ func (x *PreferencesRequest_Request_SetPreference) String() string {
 func (*PreferencesRequest_Request_SetPreference) ProtoMessage() {}
 
 func (x *PreferencesRequest_Request_SetPreference) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[137]
+	mi := &file_api_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13150,7 +13237,7 @@ type PreferencesRequest_Request_GetPreference struct {
 
 func (x *PreferencesRequest_Request_GetPreference) Reset() {
 	*x = PreferencesRequest_Request_GetPreference{}
-	mi := &file_api_proto_msgTypes[138]
+	mi := &file_api_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13162,7 +13249,7 @@ func (x *PreferencesRequest_Request_GetPreference) String() string {
 func (*PreferencesRequest_Request_GetPreference) ProtoMessage() {}
 
 func (x *PreferencesRequest_Request_GetPreference) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[138]
+	mi := &file_api_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13194,7 +13281,7 @@ type PreferencesRequest_Request_SetDefaultProfile struct {
 
 func (x *PreferencesRequest_Request_SetDefaultProfile) Reset() {
 	*x = PreferencesRequest_Request_SetDefaultProfile{}
-	mi := &file_api_proto_msgTypes[139]
+	mi := &file_api_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13206,7 +13293,7 @@ func (x *PreferencesRequest_Request_SetDefaultProfile) String() string {
 func (*PreferencesRequest_Request_SetDefaultProfile) ProtoMessage() {}
 
 func (x *PreferencesRequest_Request_SetDefaultProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[139]
+	mi := &file_api_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13237,7 +13324,7 @@ type PreferencesRequest_Request_GetDefaultProfile struct {
 
 func (x *PreferencesRequest_Request_GetDefaultProfile) Reset() {
 	*x = PreferencesRequest_Request_GetDefaultProfile{}
-	mi := &file_api_proto_msgTypes[140]
+	mi := &file_api_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13249,7 +13336,7 @@ func (x *PreferencesRequest_Request_GetDefaultProfile) String() string {
 func (*PreferencesRequest_Request_GetDefaultProfile) ProtoMessage() {}
 
 func (x *PreferencesRequest_Request_GetDefaultProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[140]
+	mi := &file_api_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13281,7 +13368,7 @@ type PreferencesResponse_Result struct {
 
 func (x *PreferencesResponse_Result) Reset() {
 	*x = PreferencesResponse_Result{}
-	mi := &file_api_proto_msgTypes[141]
+	mi := &file_api_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13293,7 +13380,7 @@ func (x *PreferencesResponse_Result) String() string {
 func (*PreferencesResponse_Result) ProtoMessage() {}
 
 func (x *PreferencesResponse_Result) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[141]
+	mi := &file_api_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13404,7 +13491,7 @@ type PreferencesResponse_Result_SetPreferenceResult struct {
 
 func (x *PreferencesResponse_Result_SetPreferenceResult) Reset() {
 	*x = PreferencesResponse_Result_SetPreferenceResult{}
-	mi := &file_api_proto_msgTypes[142]
+	mi := &file_api_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13416,7 +13503,7 @@ func (x *PreferencesResponse_Result_SetPreferenceResult) String() string {
 func (*PreferencesResponse_Result_SetPreferenceResult) ProtoMessage() {}
 
 func (x *PreferencesResponse_Result_SetPreferenceResult) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[142]
+	mi := &file_api_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13448,7 +13535,7 @@ type PreferencesResponse_Result_GetPreferenceResult struct {
 
 func (x *PreferencesResponse_Result_GetPreferenceResult) Reset() {
 	*x = PreferencesResponse_Result_GetPreferenceResult{}
-	mi := &file_api_proto_msgTypes[143]
+	mi := &file_api_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13460,7 +13547,7 @@ func (x *PreferencesResponse_Result_GetPreferenceResult) String() string {
 func (*PreferencesResponse_Result_GetPreferenceResult) ProtoMessage() {}
 
 func (x *PreferencesResponse_Result_GetPreferenceResult) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[143]
+	mi := &file_api_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13492,7 +13579,7 @@ type PreferencesResponse_Result_SetDefaultProfileResult struct {
 
 func (x *PreferencesResponse_Result_SetDefaultProfileResult) Reset() {
 	*x = PreferencesResponse_Result_SetDefaultProfileResult{}
-	mi := &file_api_proto_msgTypes[144]
+	mi := &file_api_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13504,7 +13591,7 @@ func (x *PreferencesResponse_Result_SetDefaultProfileResult) String() string {
 func (*PreferencesResponse_Result_SetDefaultProfileResult) ProtoMessage() {}
 
 func (x *PreferencesResponse_Result_SetDefaultProfileResult) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[144]
+	mi := &file_api_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13535,7 +13622,7 @@ type PreferencesResponse_Result_UnrecognizedResult struct {
 
 func (x *PreferencesResponse_Result_UnrecognizedResult) Reset() {
 	*x = PreferencesResponse_Result_UnrecognizedResult{}
-	mi := &file_api_proto_msgTypes[145]
+	mi := &file_api_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13547,7 +13634,7 @@ func (x *PreferencesResponse_Result_UnrecognizedResult) String() string {
 func (*PreferencesResponse_Result_UnrecognizedResult) ProtoMessage() {}
 
 func (x *PreferencesResponse_Result_UnrecognizedResult) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[145]
+	mi := &file_api_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13572,7 +13659,7 @@ type PreferencesResponse_Result_GetDefaultProfileResult struct {
 
 func (x *PreferencesResponse_Result_GetDefaultProfileResult) Reset() {
 	*x = PreferencesResponse_Result_GetDefaultProfileResult{}
-	mi := &file_api_proto_msgTypes[146]
+	mi := &file_api_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13584,7 +13671,7 @@ func (x *PreferencesResponse_Result_GetDefaultProfileResult) String() string {
 func (*PreferencesResponse_Result_GetDefaultProfileResult) ProtoMessage() {}
 
 func (x *PreferencesResponse_Result_GetDefaultProfileResult) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[146]
+	mi := &file_api_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13617,7 +13704,7 @@ type ReorderTabsRequest_Assignment struct {
 
 func (x *ReorderTabsRequest_Assignment) Reset() {
 	*x = ReorderTabsRequest_Assignment{}
-	mi := &file_api_proto_msgTypes[147]
+	mi := &file_api_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13629,7 +13716,7 @@ func (x *ReorderTabsRequest_Assignment) String() string {
 func (*ReorderTabsRequest_Assignment) ProtoMessage() {}
 
 func (x *ReorderTabsRequest_Assignment) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[147]
+	mi := &file_api_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13667,7 +13754,7 @@ type TmuxRequest_ListConnections struct {
 
 func (x *TmuxRequest_ListConnections) Reset() {
 	*x = TmuxRequest_ListConnections{}
-	mi := &file_api_proto_msgTypes[148]
+	mi := &file_api_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13679,7 +13766,7 @@ func (x *TmuxRequest_ListConnections) String() string {
 func (*TmuxRequest_ListConnections) ProtoMessage() {}
 
 func (x *TmuxRequest_ListConnections) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[148]
+	mi := &file_api_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13705,7 +13792,7 @@ type TmuxRequest_SendCommand struct {
 
 func (x *TmuxRequest_SendCommand) Reset() {
 	*x = TmuxRequest_SendCommand{}
-	mi := &file_api_proto_msgTypes[149]
+	mi := &file_api_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13717,7 +13804,7 @@ func (x *TmuxRequest_SendCommand) String() string {
 func (*TmuxRequest_SendCommand) ProtoMessage() {}
 
 func (x *TmuxRequest_SendCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[149]
+	mi := &file_api_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13758,7 +13845,7 @@ type TmuxRequest_SetWindowVisible struct {
 
 func (x *TmuxRequest_SetWindowVisible) Reset() {
 	*x = TmuxRequest_SetWindowVisible{}
-	mi := &file_api_proto_msgTypes[150]
+	mi := &file_api_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13770,7 +13857,7 @@ func (x *TmuxRequest_SetWindowVisible) String() string {
 func (*TmuxRequest_SetWindowVisible) ProtoMessage() {}
 
 func (x *TmuxRequest_SetWindowVisible) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[150]
+	mi := &file_api_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13817,7 +13904,7 @@ type TmuxRequest_CreateWindow struct {
 
 func (x *TmuxRequest_CreateWindow) Reset() {
 	*x = TmuxRequest_CreateWindow{}
-	mi := &file_api_proto_msgTypes[151]
+	mi := &file_api_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13829,7 +13916,7 @@ func (x *TmuxRequest_CreateWindow) String() string {
 func (*TmuxRequest_CreateWindow) ProtoMessage() {}
 
 func (x *TmuxRequest_CreateWindow) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[151]
+	mi := &file_api_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13868,7 +13955,7 @@ type TmuxResponse_ListConnections struct {
 
 func (x *TmuxResponse_ListConnections) Reset() {
 	*x = TmuxResponse_ListConnections{}
-	mi := &file_api_proto_msgTypes[152]
+	mi := &file_api_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13880,7 +13967,7 @@ func (x *TmuxResponse_ListConnections) String() string {
 func (*TmuxResponse_ListConnections) ProtoMessage() {}
 
 func (x *TmuxResponse_ListConnections) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[152]
+	mi := &file_api_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13913,7 +14000,7 @@ type TmuxResponse_SendCommand struct {
 
 func (x *TmuxResponse_SendCommand) Reset() {
 	*x = TmuxResponse_SendCommand{}
-	mi := &file_api_proto_msgTypes[153]
+	mi := &file_api_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13925,7 +14012,7 @@ func (x *TmuxResponse_SendCommand) String() string {
 func (*TmuxResponse_SendCommand) ProtoMessage() {}
 
 func (x *TmuxResponse_SendCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[153]
+	mi := &file_api_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13956,7 +14043,7 @@ type TmuxResponse_SetWindowVisible struct {
 
 func (x *TmuxResponse_SetWindowVisible) Reset() {
 	*x = TmuxResponse_SetWindowVisible{}
-	mi := &file_api_proto_msgTypes[154]
+	mi := &file_api_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13968,7 +14055,7 @@ func (x *TmuxResponse_SetWindowVisible) String() string {
 func (*TmuxResponse_SetWindowVisible) ProtoMessage() {}
 
 func (x *TmuxResponse_SetWindowVisible) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[154]
+	mi := &file_api_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13994,7 +14081,7 @@ type TmuxResponse_CreateWindow struct {
 
 func (x *TmuxResponse_CreateWindow) Reset() {
 	*x = TmuxResponse_CreateWindow{}
-	mi := &file_api_proto_msgTypes[155]
+	mi := &file_api_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14006,7 +14093,7 @@ func (x *TmuxResponse_CreateWindow) String() string {
 func (*TmuxResponse_CreateWindow) ProtoMessage() {}
 
 func (x *TmuxResponse_CreateWindow) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[155]
+	mi := &file_api_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14039,7 +14126,7 @@ type TmuxResponse_ListConnections_Connection struct {
 
 func (x *TmuxResponse_ListConnections_Connection) Reset() {
 	*x = TmuxResponse_ListConnections_Connection{}
-	mi := &file_api_proto_msgTypes[156]
+	mi := &file_api_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14051,7 +14138,7 @@ func (x *TmuxResponse_ListConnections_Connection) String() string {
 func (*TmuxResponse_ListConnections_Connection) ProtoMessage() {}
 
 func (x *TmuxResponse_ListConnections_Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[156]
+	mi := &file_api_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14090,7 +14177,7 @@ type ListProfilesResponse_Profile struct {
 
 func (x *ListProfilesResponse_Profile) Reset() {
 	*x = ListProfilesResponse_Profile{}
-	mi := &file_api_proto_msgTypes[157]
+	mi := &file_api_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14102,7 +14189,7 @@ func (x *ListProfilesResponse_Profile) String() string {
 func (*ListProfilesResponse_Profile) ProtoMessage() {}
 
 func (x *ListProfilesResponse_Profile) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[157]
+	mi := &file_api_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14135,7 +14222,7 @@ type VariableRequest_Set struct {
 
 func (x *VariableRequest_Set) Reset() {
 	*x = VariableRequest_Set{}
-	mi := &file_api_proto_msgTypes[158]
+	mi := &file_api_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14147,7 +14234,7 @@ func (x *VariableRequest_Set) String() string {
 func (*VariableRequest_Set) ProtoMessage() {}
 
 func (x *VariableRequest_Set) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[158]
+	mi := &file_api_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14188,7 +14275,7 @@ type ActivateRequest_App struct {
 
 func (x *ActivateRequest_App) Reset() {
 	*x = ActivateRequest_App{}
-	mi := &file_api_proto_msgTypes[159]
+	mi := &file_api_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14200,7 +14287,7 @@ func (x *ActivateRequest_App) String() string {
 func (*ActivateRequest_App) ProtoMessage() {}
 
 func (x *ActivateRequest_App) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[159]
+	mi := &file_api_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14239,7 +14326,7 @@ type RPCRegistrationRequest_RPCArgumentSignature struct {
 
 func (x *RPCRegistrationRequest_RPCArgumentSignature) Reset() {
 	*x = RPCRegistrationRequest_RPCArgumentSignature{}
-	mi := &file_api_proto_msgTypes[160]
+	mi := &file_api_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14251,7 +14338,7 @@ func (x *RPCRegistrationRequest_RPCArgumentSignature) String() string {
 func (*RPCRegistrationRequest_RPCArgumentSignature) ProtoMessage() {}
 
 func (x *RPCRegistrationRequest_RPCArgumentSignature) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[160]
+	mi := &file_api_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14284,7 +14371,7 @@ type RPCRegistrationRequest_RPCArgument struct {
 
 func (x *RPCRegistrationRequest_RPCArgument) Reset() {
 	*x = RPCRegistrationRequest_RPCArgument{}
-	mi := &file_api_proto_msgTypes[161]
+	mi := &file_api_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14296,7 +14383,7 @@ func (x *RPCRegistrationRequest_RPCArgument) String() string {
 func (*RPCRegistrationRequest_RPCArgument) ProtoMessage() {}
 
 func (x *RPCRegistrationRequest_RPCArgument) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[161]
+	mi := &file_api_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14339,7 +14426,7 @@ type RPCRegistrationRequest_SessionTitleAttributes struct {
 
 func (x *RPCRegistrationRequest_SessionTitleAttributes) Reset() {
 	*x = RPCRegistrationRequest_SessionTitleAttributes{}
-	mi := &file_api_proto_msgTypes[162]
+	mi := &file_api_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14351,7 +14438,7 @@ func (x *RPCRegistrationRequest_SessionTitleAttributes) String() string {
 func (*RPCRegistrationRequest_SessionTitleAttributes) ProtoMessage() {}
 
 func (x *RPCRegistrationRequest_SessionTitleAttributes) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[162]
+	mi := &file_api_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14405,7 +14492,7 @@ const (
 
 func (x *RPCRegistrationRequest_StatusBarComponentAttributes) Reset() {
 	*x = RPCRegistrationRequest_StatusBarComponentAttributes{}
-	mi := &file_api_proto_msgTypes[163]
+	mi := &file_api_proto_msgTypes[164]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14417,7 +14504,7 @@ func (x *RPCRegistrationRequest_StatusBarComponentAttributes) String() string {
 func (*RPCRegistrationRequest_StatusBarComponentAttributes) ProtoMessage() {}
 
 func (x *RPCRegistrationRequest_StatusBarComponentAttributes) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[163]
+	mi := &file_api_proto_msgTypes[164]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14493,13 +14580,25 @@ type RPCRegistrationRequest_ContextMenuAttributes struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	DisplayName      *string                `protobuf:"bytes,1,opt,name=display_name,json=displayName" json:"display_name,omitempty"`
 	UniqueIdentifier *string                `protobuf:"bytes,2,opt,name=unique_identifier,json=uniqueIdentifier" json:"unique_identifier,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// If set, the item appears in a submenu with this title. Items from any
+	// script that share a submenu title are grouped together. Added in
+	// protocol 1.23.
+	Submenu *string `protobuf:"bytes,3,opt,name=submenu" json:"submenu,omitempty"`
+	// If set, an expression evaluated in the clicked session's scope when the
+	// menu opens. The item is shown only if it evaluates to a boolean or
+	// number that is true or nonzero; a string result (even "1") hides it, as
+	// do undefined variables and errors. To test a flag that may have been set
+	// from the shell (and so be a string), compare it: `user.flag == 1`. It must not call functions, since it
+	// is evaluated synchronously. When unset the item is always shown. Added
+	// in protocol 1.23.
+	VisibleWhen   *string `protobuf:"bytes,4,opt,name=visible_when,json=visibleWhen" json:"visible_when,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RPCRegistrationRequest_ContextMenuAttributes) Reset() {
 	*x = RPCRegistrationRequest_ContextMenuAttributes{}
-	mi := &file_api_proto_msgTypes[164]
+	mi := &file_api_proto_msgTypes[165]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14511,7 +14610,7 @@ func (x *RPCRegistrationRequest_ContextMenuAttributes) String() string {
 func (*RPCRegistrationRequest_ContextMenuAttributes) ProtoMessage() {}
 
 func (x *RPCRegistrationRequest_ContextMenuAttributes) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[164]
+	mi := &file_api_proto_msgTypes[165]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14541,6 +14640,20 @@ func (x *RPCRegistrationRequest_ContextMenuAttributes) GetUniqueIdentifier() str
 	return ""
 }
 
+func (x *RPCRegistrationRequest_ContextMenuAttributes) GetSubmenu() string {
+	if x != nil && x.Submenu != nil {
+		return *x.Submenu
+	}
+	return ""
+}
+
+func (x *RPCRegistrationRequest_ContextMenuAttributes) GetVisibleWhen() string {
+	if x != nil && x.VisibleWhen != nil {
+		return *x.VisibleWhen
+	}
+	return ""
+}
+
 type RPCRegistrationRequest_StatusBarComponentAttributes_Knob struct {
 	state            protoimpl.MessageState                                         `protogen:"open.v1"`
 	Name             *string                                                        `protobuf:"bytes,1,opt,name=name" json:"name,omitempty"`
@@ -14554,7 +14667,7 @@ type RPCRegistrationRequest_StatusBarComponentAttributes_Knob struct {
 
 func (x *RPCRegistrationRequest_StatusBarComponentAttributes_Knob) Reset() {
 	*x = RPCRegistrationRequest_StatusBarComponentAttributes_Knob{}
-	mi := &file_api_proto_msgTypes[165]
+	mi := &file_api_proto_msgTypes[166]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14566,7 +14679,7 @@ func (x *RPCRegistrationRequest_StatusBarComponentAttributes_Knob) String() stri
 func (*RPCRegistrationRequest_StatusBarComponentAttributes_Knob) ProtoMessage() {}
 
 func (x *RPCRegistrationRequest_StatusBarComponentAttributes_Knob) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[165]
+	mi := &file_api_proto_msgTypes[166]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14627,7 +14740,7 @@ type RPCRegistrationRequest_StatusBarComponentAttributes_Icon struct {
 
 func (x *RPCRegistrationRequest_StatusBarComponentAttributes_Icon) Reset() {
 	*x = RPCRegistrationRequest_StatusBarComponentAttributes_Icon{}
-	mi := &file_api_proto_msgTypes[166]
+	mi := &file_api_proto_msgTypes[167]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14639,7 +14752,7 @@ func (x *RPCRegistrationRequest_StatusBarComponentAttributes_Icon) String() stri
 func (*RPCRegistrationRequest_StatusBarComponentAttributes_Icon) ProtoMessage() {}
 
 func (x *RPCRegistrationRequest_StatusBarComponentAttributes_Icon) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[166]
+	mi := &file_api_proto_msgTypes[167]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14679,7 +14792,7 @@ type ServerOriginatedRPC_RPCArgument struct {
 
 func (x *ServerOriginatedRPC_RPCArgument) Reset() {
 	*x = ServerOriginatedRPC_RPCArgument{}
-	mi := &file_api_proto_msgTypes[167]
+	mi := &file_api_proto_msgTypes[168]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14691,7 +14804,7 @@ func (x *ServerOriginatedRPC_RPCArgument) String() string {
 func (*ServerOriginatedRPC_RPCArgument) ProtoMessage() {}
 
 func (x *ServerOriginatedRPC_RPCArgument) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[167]
+	mi := &file_api_proto_msgTypes[168]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14733,7 +14846,7 @@ type FocusChangedNotification_Window struct {
 
 func (x *FocusChangedNotification_Window) Reset() {
 	*x = FocusChangedNotification_Window{}
-	mi := &file_api_proto_msgTypes[168]
+	mi := &file_api_proto_msgTypes[169]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14745,7 +14858,7 @@ func (x *FocusChangedNotification_Window) String() string {
 func (*FocusChangedNotification_Window) ProtoMessage() {}
 
 func (x *FocusChangedNotification_Window) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[168]
+	mi := &file_api_proto_msgTypes[169]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14784,7 +14897,7 @@ type SetProfilePropertyRequest_GuidList struct {
 
 func (x *SetProfilePropertyRequest_GuidList) Reset() {
 	*x = SetProfilePropertyRequest_GuidList{}
-	mi := &file_api_proto_msgTypes[169]
+	mi := &file_api_proto_msgTypes[170]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14796,7 +14909,7 @@ func (x *SetProfilePropertyRequest_GuidList) String() string {
 func (*SetProfilePropertyRequest_GuidList) ProtoMessage() {}
 
 func (x *SetProfilePropertyRequest_GuidList) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[169]
+	mi := &file_api_proto_msgTypes[170]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14829,7 +14942,7 @@ type SetProfilePropertyRequest_Assignment struct {
 
 func (x *SetProfilePropertyRequest_Assignment) Reset() {
 	*x = SetProfilePropertyRequest_Assignment{}
-	mi := &file_api_proto_msgTypes[170]
+	mi := &file_api_proto_msgTypes[171]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14841,7 +14954,7 @@ func (x *SetProfilePropertyRequest_Assignment) String() string {
 func (*SetProfilePropertyRequest_Assignment) ProtoMessage() {}
 
 func (x *SetProfilePropertyRequest_Assignment) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[170]
+	mi := &file_api_proto_msgTypes[171]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14884,7 +14997,7 @@ type SplitTreeNode_SplitTreeLink struct {
 
 func (x *SplitTreeNode_SplitTreeLink) Reset() {
 	*x = SplitTreeNode_SplitTreeLink{}
-	mi := &file_api_proto_msgTypes[171]
+	mi := &file_api_proto_msgTypes[172]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14896,7 +15009,7 @@ func (x *SplitTreeNode_SplitTreeLink) String() string {
 func (*SplitTreeNode_SplitTreeLink) ProtoMessage() {}
 
 func (x *SplitTreeNode_SplitTreeLink) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[171]
+	mi := &file_api_proto_msgTypes[172]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14968,7 +15081,7 @@ type ListSessionsResponse_Window struct {
 
 func (x *ListSessionsResponse_Window) Reset() {
 	*x = ListSessionsResponse_Window{}
-	mi := &file_api_proto_msgTypes[172]
+	mi := &file_api_proto_msgTypes[173]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14980,7 +15093,7 @@ func (x *ListSessionsResponse_Window) String() string {
 func (*ListSessionsResponse_Window) ProtoMessage() {}
 
 func (x *ListSessionsResponse_Window) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[172]
+	mi := &file_api_proto_msgTypes[173]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14993,7 +15106,7 @@ func (x *ListSessionsResponse_Window) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse_Window.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse_Window) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{111, 0}
+	return file_api_proto_rawDescGZIP(), []int{112, 0}
 }
 
 func (x *ListSessionsResponse_Window) GetTabs() []*ListSessionsResponse_Tab {
@@ -15051,13 +15164,26 @@ type ListSessionsResponse_Tab struct {
 	TabGroupName      *string `protobuf:"bytes,9,opt,name=tab_group_name,json=tabGroupName" json:"tab_group_name,omitempty"`
 	TabGroupColor     *string `protobuf:"bytes,10,opt,name=tab_group_color,json=tabGroupColor" json:"tab_group_color,omitempty"`
 	TabGroupCollapsed *bool   `protobuf:"varint,11,opt,name=tab_group_collapsed,json=tabGroupCollapsed" json:"tab_group_collapsed,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The tab's floating panes, back to front. Their sessions are not in
+	// `root`. Added in protocol 1.21.
+	FloatingPanes []*FloatingPane `protobuf:"bytes,12,rep,name=floating_panes,json=floatingPanes" json:"floating_panes,omitempty"`
+	// Whether the tab's floating panes are hidden. Added in protocol 1.21.
+	FloatingPanesHidden *bool `protobuf:"varint,13,opt,name=floating_panes_hidden,json=floatingPanesHidden" json:"floating_panes_hidden,omitempty"`
+	// When the tab's group is a sub-group, the definition of its parent group.
+	// Nesting is one level deep. All of a parent's sub-group tabs carry the
+	// same parent values. tab_group_parent_id is unset for a top-level group;
+	// the other three are meaningful only when it is set. Added in protocol 1.24.
+	TabGroupParentId        *string `protobuf:"bytes,14,opt,name=tab_group_parent_id,json=tabGroupParentId" json:"tab_group_parent_id,omitempty"`
+	TabGroupParentName      *string `protobuf:"bytes,15,opt,name=tab_group_parent_name,json=tabGroupParentName" json:"tab_group_parent_name,omitempty"`
+	TabGroupParentColor     *string `protobuf:"bytes,16,opt,name=tab_group_parent_color,json=tabGroupParentColor" json:"tab_group_parent_color,omitempty"`
+	TabGroupParentCollapsed *bool   `protobuf:"varint,17,opt,name=tab_group_parent_collapsed,json=tabGroupParentCollapsed" json:"tab_group_parent_collapsed,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ListSessionsResponse_Tab) Reset() {
 	*x = ListSessionsResponse_Tab{}
-	mi := &file_api_proto_msgTypes[173]
+	mi := &file_api_proto_msgTypes[174]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15069,7 +15195,7 @@ func (x *ListSessionsResponse_Tab) String() string {
 func (*ListSessionsResponse_Tab) ProtoMessage() {}
 
 func (x *ListSessionsResponse_Tab) ProtoReflect() protoreflect.Message {
-	mi := &file_api_proto_msgTypes[173]
+	mi := &file_api_proto_msgTypes[174]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15082,7 +15208,7 @@ func (x *ListSessionsResponse_Tab) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse_Tab.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse_Tab) Descriptor() ([]byte, []int) {
-	return file_api_proto_rawDescGZIP(), []int{111, 1}
+	return file_api_proto_rawDescGZIP(), []int{112, 1}
 }
 
 func (x *ListSessionsResponse_Tab) GetRoot() *SplitTreeNode {
@@ -15151,6 +15277,48 @@ func (x *ListSessionsResponse_Tab) GetTabGroupColor() string {
 func (x *ListSessionsResponse_Tab) GetTabGroupCollapsed() bool {
 	if x != nil && x.TabGroupCollapsed != nil {
 		return *x.TabGroupCollapsed
+	}
+	return false
+}
+
+func (x *ListSessionsResponse_Tab) GetFloatingPanes() []*FloatingPane {
+	if x != nil {
+		return x.FloatingPanes
+	}
+	return nil
+}
+
+func (x *ListSessionsResponse_Tab) GetFloatingPanesHidden() bool {
+	if x != nil && x.FloatingPanesHidden != nil {
+		return *x.FloatingPanesHidden
+	}
+	return false
+}
+
+func (x *ListSessionsResponse_Tab) GetTabGroupParentId() string {
+	if x != nil && x.TabGroupParentId != nil {
+		return *x.TabGroupParentId
+	}
+	return ""
+}
+
+func (x *ListSessionsResponse_Tab) GetTabGroupParentName() string {
+	if x != nil && x.TabGroupParentName != nil {
+		return *x.TabGroupParentName
+	}
+	return ""
+}
+
+func (x *ListSessionsResponse_Tab) GetTabGroupParentColor() string {
+	if x != nil && x.TabGroupParentColor != nil {
+		return *x.TabGroupParentColor
+	}
+	return ""
+}
+
+func (x *ListSessionsResponse_Tab) GetTabGroupParentCollapsed() bool {
+	if x != nil && x.TabGroupParentCollapsed != nil {
+		return *x.TabGroupParentCollapsed
 	}
 	return false
 }
@@ -15665,7 +15833,7 @@ const file_api_proto_rawDesc = "" +
 	"\ttool_type\x18\x03 \x01(\x0e2$.iterm2.RegisterToolRequest.ToolType:\rWEB_VIEW_TOOLR\btoolType\x12\x10\n" +
 	"\x03URL\x18\x04 \x01(\tR\x03URL\"\x1d\n" +
 	"\bToolType\x12\x11\n" +
-	"\rWEB_VIEW_TOOL\x10\x01\"\xd9\x0f\n" +
+	"\rWEB_VIEW_TOOL\x10\x01\"\x97\x10\n" +
 	"\x16RPCRegistrationRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12Q\n" +
 	"\targuments\x18\x02 \x03(\v23.iterm2.RPCRegistrationRequest.RPCArgumentSignatureR\targuments\x12F\n" +
@@ -15712,10 +15880,12 @@ const file_api_proto_rawDesc = "" +
 	"\x06Format\x12\x0e\n" +
 	"\n" +
 	"PLAIN_TEXT\x10\x00\x12\b\n" +
-	"\x04HTML\x10\x01\x1ag\n" +
+	"\x04HTML\x10\x01\x1a\xa4\x01\n" +
 	"\x15ContextMenuAttributes\x12!\n" +
 	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12+\n" +
-	"\x11unique_identifier\x18\x02 \x01(\tR\x10uniqueIdentifier\"R\n" +
+	"\x11unique_identifier\x18\x02 \x01(\tR\x10uniqueIdentifier\x12\x18\n" +
+	"\asubmenu\x18\x03 \x01(\tR\asubmenu\x12!\n" +
+	"\fvisible_when\x18\x04 \x01(\tR\vvisibleWhen\"R\n" +
 	"\x04Role\x12\v\n" +
 	"\aGENERIC\x10\x01\x12\x11\n" +
 	"\rSESSION_TITLE\x10\x02\x12\x18\n" +
@@ -16074,7 +16244,9 @@ const file_api_proto_rawDesc = "" +
 	"\rSplitTreeLink\x122\n" +
 	"\asession\x18\x01 \x01(\v2\x16.iterm2.SessionSummaryH\x00R\asession\x12+\n" +
 	"\x04node\x18\x02 \x01(\v2\x15.iterm2.SplitTreeNodeH\x00R\x04nodeB\a\n" +
-	"\x05child\"\x8a\x06\n" +
+	"\x05child\"@\n" +
+	"\fFloatingPane\x120\n" +
+	"\asession\x18\x01 \x01(\v2\x16.iterm2.SessionSummaryR\asession\"\xcf\b\n" +
 	"\x14ListSessionsResponse\x12=\n" +
 	"\awindows\x18\x01 \x03(\v2#.iterm2.ListSessionsResponse.WindowR\awindows\x12?\n" +
 	"\x0fburied_sessions\x18\x02 \x03(\v2\x16.iterm2.SessionSummaryR\x0eburiedSessions\x1a\xc0\x01\n" +
@@ -16083,7 +16255,7 @@ const file_api_proto_rawDesc = "" +
 	"\twindow_id\x18\x02 \x01(\tR\bwindowId\x12#\n" +
 	"\x05frame\x18\x03 \x01(\v2\r.iterm2.FrameR\x05frame\x12\x16\n" +
 	"\x06number\x18\x04 \x01(\x05R\x06number\x12&\n" +
-	"\x0fselected_tab_id\x18\x05 \x01(\tR\rselectedTabId\x1a\xae\x03\n" +
+	"\x0fselected_tab_id\x18\x05 \x01(\tR\rselectedTabId\x1a\xf3\x05\n" +
 	"\x03Tab\x12)\n" +
 	"\x04root\x18\x03 \x01(\v2\x15.iterm2.SplitTreeNodeR\x04root\x12\x15\n" +
 	"\x06tab_id\x18\x02 \x01(\tR\x05tabId\x12$\n" +
@@ -16096,7 +16268,13 @@ const file_api_proto_rawDesc = "" +
 	"\x0etab_group_name\x18\t \x01(\tR\ftabGroupName\x12&\n" +
 	"\x0ftab_group_color\x18\n" +
 	" \x01(\tR\rtabGroupColor\x12.\n" +
-	"\x13tab_group_collapsed\x18\v \x01(\bR\x11tabGroupCollapsed\"\x81\x02\n" +
+	"\x13tab_group_collapsed\x18\v \x01(\bR\x11tabGroupCollapsed\x12;\n" +
+	"\x0efloating_panes\x18\f \x03(\v2\x14.iterm2.FloatingPaneR\rfloatingPanes\x122\n" +
+	"\x15floating_panes_hidden\x18\r \x01(\bR\x13floatingPanesHidden\x12-\n" +
+	"\x13tab_group_parent_id\x18\x0e \x01(\tR\x10tabGroupParentId\x121\n" +
+	"\x15tab_group_parent_name\x18\x0f \x01(\tR\x12tabGroupParentName\x123\n" +
+	"\x16tab_group_parent_color\x18\x10 \x01(\tR\x13tabGroupParentColor\x12;\n" +
+	"\x1atab_group_parent_collapsed\x18\x11 \x01(\bR\x17tabGroupParentCollapsed\"\xa4\x02\n" +
 	"\x10CreateTabRequest\x12!\n" +
 	"\fprofile_name\x18\x01 \x01(\tR\vprofileName\x12\x1b\n" +
 	"\twindow_id\x18\x02 \x01(\tR\bwindowId\x12\x1b\n" +
@@ -16104,39 +16282,45 @@ const file_api_proto_rawDesc = "" +
 	"\acommand\x18\x04 \x01(\tB\x02\x18\x01R\acommand\x12S\n" +
 	"\x19custom_profile_properties\x18\x05 \x03(\v2\x17.iterm2.ProfilePropertyR\x17customProfileProperties\x12\x1d\n" +
 	"\n" +
-	"select_tab\x18\x06 \x01(\bR\tselectTab\"\x94\x02\n" +
+	"select_tab\x18\x06 \x01(\bR\tselectTab\x12!\n" +
+	"\fprofile_guid\x18\a \x01(\tR\vprofileGuid\"\xd0\x02\n" +
 	"\x11CreateTabResponse\x128\n" +
 	"\x06status\x18\x01 \x01(\x0e2 .iterm2.CreateTabResponse.StatusR\x06status\x12\x1b\n" +
 	"\twindow_id\x18\x02 \x01(\tR\bwindowId\x12\x15\n" +
 	"\x06tab_id\x18\x03 \x01(\x05R\x05tabId\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x04 \x01(\tR\tsessionId\"r\n" +
+	"session_id\x18\x04 \x01(\tR\tsessionId\"\xad\x01\n" +
 	"\x06Status\x12\x06\n" +
 	"\x02OK\x10\x00\x12\x18\n" +
 	"\x14INVALID_PROFILE_NAME\x10\x01\x12\x15\n" +
 	"\x11INVALID_WINDOW_ID\x10\x02\x12\x15\n" +
 	"\x11INVALID_TAB_INDEX\x10\x03\x12\x18\n" +
-	"\x14MISSING_SUBSTITUTION\x10\x04\"\xc5\x02\n" +
+	"\x14MISSING_SUBSTITUTION\x10\x04\x12\x18\n" +
+	"\x14INVALID_PROFILE_GUID\x10\x05\x12\x1f\n" +
+	"\x1bCONFLICTING_PROFILE_SOURCES\x10\x06\"\xe8\x02\n" +
 	"\x10SplitPaneRequest\x12\x18\n" +
 	"\asession\x18\x01 \x01(\tR\asession\x12P\n" +
 	"\x0fsplit_direction\x18\x02 \x01(\x0e2'.iterm2.SplitPaneRequest.SplitDirectionR\x0esplitDirection\x12\x1d\n" +
 	"\x06before\x18\x03 \x01(\b:\x05falseR\x06before\x12!\n" +
 	"\fprofile_name\x18\x04 \x01(\tR\vprofileName\x12S\n" +
-	"\x19custom_profile_properties\x18\x05 \x03(\v2\x17.iterm2.ProfilePropertyR\x17customProfileProperties\".\n" +
+	"\x19custom_profile_properties\x18\x05 \x03(\v2\x17.iterm2.ProfilePropertyR\x17customProfileProperties\x12!\n" +
+	"\fprofile_guid\x18\x06 \x01(\tR\vprofileGuid\".\n" +
 	"\x0eSplitDirection\x12\f\n" +
 	"\bVERTICAL\x10\x00\x12\x0e\n" +
 	"\n" +
-	"HORIZONTAL\x10\x01\"\xe8\x01\n" +
+	"HORIZONTAL\x10\x01\"\xa4\x02\n" +
 	"\x11SplitPaneResponse\x128\n" +
 	"\x06status\x18\x01 \x01(\x0e2 .iterm2.SplitPaneResponse.StatusR\x06status\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x02 \x03(\tR\tsessionId\"z\n" +
+	"session_id\x18\x02 \x03(\tR\tsessionId\"\xb5\x01\n" +
 	"\x06Status\x12\x06\n" +
 	"\x02OK\x10\x00\x12\x15\n" +
 	"\x11SESSION_NOT_FOUND\x10\x01\x12\x18\n" +
 	"\x14INVALID_PROFILE_NAME\x10\x02\x12\x10\n" +
 	"\fCANNOT_SPLIT\x10\x03\x12%\n" +
-	"!MALFORMED_CUSTOM_PROFILE_PROPERTY\x10\x04*V\n" +
+	"!MALFORMED_CUSTOM_PROFILE_PROPERTY\x10\x04\x12\x18\n" +
+	"\x14INVALID_PROFILE_GUID\x10\x05\x12\x1f\n" +
+	"\x1bCONFLICTING_PROFILE_SOURCES\x10\x06*V\n" +
 	"\rSelectionMode\x12\r\n" +
 	"\tCHARACTER\x10\x00\x12\b\n" +
 	"\x04WORD\x10\x01\x12\b\n" +
@@ -16206,7 +16390,7 @@ func file_api_proto_rawDescGZIP() []byte {
 }
 
 var file_api_proto_enumTypes = make([]protoimpl.EnumInfo, 48)
-var file_api_proto_msgTypes = make([]protoimpl.MessageInfo, 174)
+var file_api_proto_msgTypes = make([]protoimpl.MessageInfo, 175)
 var file_api_proto_goTypes = []any{
 	(SelectionMode)(0),                                                 // 0: iterm2.SelectionMode
 	(NotificationType)(0),                                              // 1: iterm2.NotificationType
@@ -16367,69 +16551,70 @@ var file_api_proto_goTypes = []any{
 	(*Frame)(nil),                                                      // 156: iterm2.Frame
 	(*SessionSummary)(nil),                                             // 157: iterm2.SessionSummary
 	(*SplitTreeNode)(nil),                                              // 158: iterm2.SplitTreeNode
-	(*ListSessionsResponse)(nil),                                       // 159: iterm2.ListSessionsResponse
-	(*CreateTabRequest)(nil),                                           // 160: iterm2.CreateTabRequest
-	(*CreateTabResponse)(nil),                                          // 161: iterm2.CreateTabResponse
-	(*SplitPaneRequest)(nil),                                           // 162: iterm2.SplitPaneRequest
-	(*SplitPaneResponse)(nil),                                          // 163: iterm2.SplitPaneResponse
-	(*InvokeFunctionRequest_Tab)(nil),                                  // 164: iterm2.InvokeFunctionRequest.Tab
-	(*InvokeFunctionRequest_Session)(nil),                              // 165: iterm2.InvokeFunctionRequest.Session
-	(*InvokeFunctionRequest_Window)(nil),                               // 166: iterm2.InvokeFunctionRequest.Window
-	(*InvokeFunctionRequest_App)(nil),                                  // 167: iterm2.InvokeFunctionRequest.App
-	(*InvokeFunctionRequest_Method)(nil),                               // 168: iterm2.InvokeFunctionRequest.Method
-	(*InvokeFunctionResponse_Error)(nil),                               // 169: iterm2.InvokeFunctionResponse.Error
-	(*InvokeFunctionResponse_Success)(nil),                             // 170: iterm2.InvokeFunctionResponse.Success
-	(*CloseRequest_CloseTabs)(nil),                                     // 171: iterm2.CloseRequest.CloseTabs
-	(*CloseRequest_CloseSessions)(nil),                                 // 172: iterm2.CloseRequest.CloseSessions
-	(*CloseRequest_CloseWindows)(nil),                                  // 173: iterm2.CloseRequest.CloseWindows
-	(*StatusBarComponentRequest_OpenPopover)(nil),                      // 174: iterm2.StatusBarComponentRequest.OpenPopover
-	(*SelectionRequest_GetSelectionRequest)(nil),                       // 175: iterm2.SelectionRequest.GetSelectionRequest
-	(*SelectionRequest_SetSelectionRequest)(nil),                       // 176: iterm2.SelectionRequest.SetSelectionRequest
-	(*SelectionResponse_GetSelectionResponse)(nil),                     // 177: iterm2.SelectionResponse.GetSelectionResponse
-	(*SelectionResponse_SetSelectionResponse)(nil),                     // 178: iterm2.SelectionResponse.SetSelectionResponse
-	(*ColorPresetRequest_ListPresets)(nil),                             // 179: iterm2.ColorPresetRequest.ListPresets
-	(*ColorPresetRequest_GetPreset)(nil),                               // 180: iterm2.ColorPresetRequest.GetPreset
-	(*ColorPresetResponse_ListPresets)(nil),                            // 181: iterm2.ColorPresetResponse.ListPresets
-	(*ColorPresetResponse_GetPreset)(nil),                              // 182: iterm2.ColorPresetResponse.GetPreset
-	(*ColorPresetResponse_GetPreset_ColorSetting)(nil),                 // 183: iterm2.ColorPresetResponse.GetPreset.ColorSetting
-	(*PreferencesRequest_Request)(nil),                                 // 184: iterm2.PreferencesRequest.Request
-	(*PreferencesRequest_Request_SetPreference)(nil),                   // 185: iterm2.PreferencesRequest.Request.SetPreference
-	(*PreferencesRequest_Request_GetPreference)(nil),                   // 186: iterm2.PreferencesRequest.Request.GetPreference
-	(*PreferencesRequest_Request_SetDefaultProfile)(nil),               // 187: iterm2.PreferencesRequest.Request.SetDefaultProfile
-	(*PreferencesRequest_Request_GetDefaultProfile)(nil),               // 188: iterm2.PreferencesRequest.Request.GetDefaultProfile
-	(*PreferencesResponse_Result)(nil),                                 // 189: iterm2.PreferencesResponse.Result
-	(*PreferencesResponse_Result_SetPreferenceResult)(nil),             // 190: iterm2.PreferencesResponse.Result.SetPreferenceResult
-	(*PreferencesResponse_Result_GetPreferenceResult)(nil),             // 191: iterm2.PreferencesResponse.Result.GetPreferenceResult
-	(*PreferencesResponse_Result_SetDefaultProfileResult)(nil),         // 192: iterm2.PreferencesResponse.Result.SetDefaultProfileResult
-	(*PreferencesResponse_Result_UnrecognizedResult)(nil),              // 193: iterm2.PreferencesResponse.Result.UnrecognizedResult
-	(*PreferencesResponse_Result_GetDefaultProfileResult)(nil),         // 194: iterm2.PreferencesResponse.Result.GetDefaultProfileResult
-	(*ReorderTabsRequest_Assignment)(nil),                              // 195: iterm2.ReorderTabsRequest.Assignment
-	(*TmuxRequest_ListConnections)(nil),                                // 196: iterm2.TmuxRequest.ListConnections
-	(*TmuxRequest_SendCommand)(nil),                                    // 197: iterm2.TmuxRequest.SendCommand
-	(*TmuxRequest_SetWindowVisible)(nil),                               // 198: iterm2.TmuxRequest.SetWindowVisible
-	(*TmuxRequest_CreateWindow)(nil),                                   // 199: iterm2.TmuxRequest.CreateWindow
-	(*TmuxResponse_ListConnections)(nil),                               // 200: iterm2.TmuxResponse.ListConnections
-	(*TmuxResponse_SendCommand)(nil),                                   // 201: iterm2.TmuxResponse.SendCommand
-	(*TmuxResponse_SetWindowVisible)(nil),                              // 202: iterm2.TmuxResponse.SetWindowVisible
-	(*TmuxResponse_CreateWindow)(nil),                                  // 203: iterm2.TmuxResponse.CreateWindow
-	(*TmuxResponse_ListConnections_Connection)(nil),                    // 204: iterm2.TmuxResponse.ListConnections.Connection
-	(*ListProfilesResponse_Profile)(nil),                               // 205: iterm2.ListProfilesResponse.Profile
-	(*VariableRequest_Set)(nil),                                        // 206: iterm2.VariableRequest.Set
-	(*ActivateRequest_App)(nil),                                        // 207: iterm2.ActivateRequest.App
-	(*RPCRegistrationRequest_RPCArgumentSignature)(nil),                // 208: iterm2.RPCRegistrationRequest.RPCArgumentSignature
-	(*RPCRegistrationRequest_RPCArgument)(nil),                         // 209: iterm2.RPCRegistrationRequest.RPCArgument
-	(*RPCRegistrationRequest_SessionTitleAttributes)(nil),              // 210: iterm2.RPCRegistrationRequest.SessionTitleAttributes
-	(*RPCRegistrationRequest_StatusBarComponentAttributes)(nil),        // 211: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes
-	(*RPCRegistrationRequest_ContextMenuAttributes)(nil),               // 212: iterm2.RPCRegistrationRequest.ContextMenuAttributes
-	(*RPCRegistrationRequest_StatusBarComponentAttributes_Knob)(nil),   // 213: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob
-	(*RPCRegistrationRequest_StatusBarComponentAttributes_Icon)(nil),   // 214: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Icon
-	(*ServerOriginatedRPC_RPCArgument)(nil),                            // 215: iterm2.ServerOriginatedRPC.RPCArgument
-	(*FocusChangedNotification_Window)(nil),                            // 216: iterm2.FocusChangedNotification.Window
-	(*SetProfilePropertyRequest_GuidList)(nil),                         // 217: iterm2.SetProfilePropertyRequest.GuidList
-	(*SetProfilePropertyRequest_Assignment)(nil),                       // 218: iterm2.SetProfilePropertyRequest.Assignment
-	(*SplitTreeNode_SplitTreeLink)(nil),                                // 219: iterm2.SplitTreeNode.SplitTreeLink
-	(*ListSessionsResponse_Window)(nil),                                // 220: iterm2.ListSessionsResponse.Window
-	(*ListSessionsResponse_Tab)(nil),                                   // 221: iterm2.ListSessionsResponse.Tab
+	(*FloatingPane)(nil),                                               // 159: iterm2.FloatingPane
+	(*ListSessionsResponse)(nil),                                       // 160: iterm2.ListSessionsResponse
+	(*CreateTabRequest)(nil),                                           // 161: iterm2.CreateTabRequest
+	(*CreateTabResponse)(nil),                                          // 162: iterm2.CreateTabResponse
+	(*SplitPaneRequest)(nil),                                           // 163: iterm2.SplitPaneRequest
+	(*SplitPaneResponse)(nil),                                          // 164: iterm2.SplitPaneResponse
+	(*InvokeFunctionRequest_Tab)(nil),                                  // 165: iterm2.InvokeFunctionRequest.Tab
+	(*InvokeFunctionRequest_Session)(nil),                              // 166: iterm2.InvokeFunctionRequest.Session
+	(*InvokeFunctionRequest_Window)(nil),                               // 167: iterm2.InvokeFunctionRequest.Window
+	(*InvokeFunctionRequest_App)(nil),                                  // 168: iterm2.InvokeFunctionRequest.App
+	(*InvokeFunctionRequest_Method)(nil),                               // 169: iterm2.InvokeFunctionRequest.Method
+	(*InvokeFunctionResponse_Error)(nil),                               // 170: iterm2.InvokeFunctionResponse.Error
+	(*InvokeFunctionResponse_Success)(nil),                             // 171: iterm2.InvokeFunctionResponse.Success
+	(*CloseRequest_CloseTabs)(nil),                                     // 172: iterm2.CloseRequest.CloseTabs
+	(*CloseRequest_CloseSessions)(nil),                                 // 173: iterm2.CloseRequest.CloseSessions
+	(*CloseRequest_CloseWindows)(nil),                                  // 174: iterm2.CloseRequest.CloseWindows
+	(*StatusBarComponentRequest_OpenPopover)(nil),                      // 175: iterm2.StatusBarComponentRequest.OpenPopover
+	(*SelectionRequest_GetSelectionRequest)(nil),                       // 176: iterm2.SelectionRequest.GetSelectionRequest
+	(*SelectionRequest_SetSelectionRequest)(nil),                       // 177: iterm2.SelectionRequest.SetSelectionRequest
+	(*SelectionResponse_GetSelectionResponse)(nil),                     // 178: iterm2.SelectionResponse.GetSelectionResponse
+	(*SelectionResponse_SetSelectionResponse)(nil),                     // 179: iterm2.SelectionResponse.SetSelectionResponse
+	(*ColorPresetRequest_ListPresets)(nil),                             // 180: iterm2.ColorPresetRequest.ListPresets
+	(*ColorPresetRequest_GetPreset)(nil),                               // 181: iterm2.ColorPresetRequest.GetPreset
+	(*ColorPresetResponse_ListPresets)(nil),                            // 182: iterm2.ColorPresetResponse.ListPresets
+	(*ColorPresetResponse_GetPreset)(nil),                              // 183: iterm2.ColorPresetResponse.GetPreset
+	(*ColorPresetResponse_GetPreset_ColorSetting)(nil),                 // 184: iterm2.ColorPresetResponse.GetPreset.ColorSetting
+	(*PreferencesRequest_Request)(nil),                                 // 185: iterm2.PreferencesRequest.Request
+	(*PreferencesRequest_Request_SetPreference)(nil),                   // 186: iterm2.PreferencesRequest.Request.SetPreference
+	(*PreferencesRequest_Request_GetPreference)(nil),                   // 187: iterm2.PreferencesRequest.Request.GetPreference
+	(*PreferencesRequest_Request_SetDefaultProfile)(nil),               // 188: iterm2.PreferencesRequest.Request.SetDefaultProfile
+	(*PreferencesRequest_Request_GetDefaultProfile)(nil),               // 189: iterm2.PreferencesRequest.Request.GetDefaultProfile
+	(*PreferencesResponse_Result)(nil),                                 // 190: iterm2.PreferencesResponse.Result
+	(*PreferencesResponse_Result_SetPreferenceResult)(nil),             // 191: iterm2.PreferencesResponse.Result.SetPreferenceResult
+	(*PreferencesResponse_Result_GetPreferenceResult)(nil),             // 192: iterm2.PreferencesResponse.Result.GetPreferenceResult
+	(*PreferencesResponse_Result_SetDefaultProfileResult)(nil),         // 193: iterm2.PreferencesResponse.Result.SetDefaultProfileResult
+	(*PreferencesResponse_Result_UnrecognizedResult)(nil),              // 194: iterm2.PreferencesResponse.Result.UnrecognizedResult
+	(*PreferencesResponse_Result_GetDefaultProfileResult)(nil),         // 195: iterm2.PreferencesResponse.Result.GetDefaultProfileResult
+	(*ReorderTabsRequest_Assignment)(nil),                              // 196: iterm2.ReorderTabsRequest.Assignment
+	(*TmuxRequest_ListConnections)(nil),                                // 197: iterm2.TmuxRequest.ListConnections
+	(*TmuxRequest_SendCommand)(nil),                                    // 198: iterm2.TmuxRequest.SendCommand
+	(*TmuxRequest_SetWindowVisible)(nil),                               // 199: iterm2.TmuxRequest.SetWindowVisible
+	(*TmuxRequest_CreateWindow)(nil),                                   // 200: iterm2.TmuxRequest.CreateWindow
+	(*TmuxResponse_ListConnections)(nil),                               // 201: iterm2.TmuxResponse.ListConnections
+	(*TmuxResponse_SendCommand)(nil),                                   // 202: iterm2.TmuxResponse.SendCommand
+	(*TmuxResponse_SetWindowVisible)(nil),                              // 203: iterm2.TmuxResponse.SetWindowVisible
+	(*TmuxResponse_CreateWindow)(nil),                                  // 204: iterm2.TmuxResponse.CreateWindow
+	(*TmuxResponse_ListConnections_Connection)(nil),                    // 205: iterm2.TmuxResponse.ListConnections.Connection
+	(*ListProfilesResponse_Profile)(nil),                               // 206: iterm2.ListProfilesResponse.Profile
+	(*VariableRequest_Set)(nil),                                        // 207: iterm2.VariableRequest.Set
+	(*ActivateRequest_App)(nil),                                        // 208: iterm2.ActivateRequest.App
+	(*RPCRegistrationRequest_RPCArgumentSignature)(nil),                // 209: iterm2.RPCRegistrationRequest.RPCArgumentSignature
+	(*RPCRegistrationRequest_RPCArgument)(nil),                         // 210: iterm2.RPCRegistrationRequest.RPCArgument
+	(*RPCRegistrationRequest_SessionTitleAttributes)(nil),              // 211: iterm2.RPCRegistrationRequest.SessionTitleAttributes
+	(*RPCRegistrationRequest_StatusBarComponentAttributes)(nil),        // 212: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes
+	(*RPCRegistrationRequest_ContextMenuAttributes)(nil),               // 213: iterm2.RPCRegistrationRequest.ContextMenuAttributes
+	(*RPCRegistrationRequest_StatusBarComponentAttributes_Knob)(nil),   // 214: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob
+	(*RPCRegistrationRequest_StatusBarComponentAttributes_Icon)(nil),   // 215: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Icon
+	(*ServerOriginatedRPC_RPCArgument)(nil),                            // 216: iterm2.ServerOriginatedRPC.RPCArgument
+	(*FocusChangedNotification_Window)(nil),                            // 217: iterm2.FocusChangedNotification.Window
+	(*SetProfilePropertyRequest_GuidList)(nil),                         // 218: iterm2.SetProfilePropertyRequest.GuidList
+	(*SetProfilePropertyRequest_Assignment)(nil),                       // 219: iterm2.SetProfilePropertyRequest.Assignment
+	(*SplitTreeNode_SplitTreeLink)(nil),                                // 220: iterm2.SplitTreeNode.SplitTreeLink
+	(*ListSessionsResponse_Window)(nil),                                // 221: iterm2.ListSessionsResponse.Window
+	(*ListSessionsResponse_Tab)(nil),                                   // 222: iterm2.ListSessionsResponse.Tab
 }
 var file_api_proto_depIdxs = []int32{
 	127, // 0: iterm2.ClientOriginatedMessage.get_buffer_request:type_name -> iterm2.GetBufferRequest
@@ -16440,8 +16625,8 @@ var file_api_proto_depIdxs = []int32{
 	138, // 5: iterm2.ClientOriginatedMessage.set_profile_property_request:type_name -> iterm2.SetProfilePropertyRequest
 	151, // 6: iterm2.ClientOriginatedMessage.list_sessions_request:type_name -> iterm2.ListSessionsRequest
 	152, // 7: iterm2.ClientOriginatedMessage.send_text_request:type_name -> iterm2.SendTextRequest
-	160, // 8: iterm2.ClientOriginatedMessage.create_tab_request:type_name -> iterm2.CreateTabRequest
-	162, // 9: iterm2.ClientOriginatedMessage.split_pane_request:type_name -> iterm2.SplitPaneRequest
+	161, // 8: iterm2.ClientOriginatedMessage.create_tab_request:type_name -> iterm2.CreateTabRequest
+	163, // 9: iterm2.ClientOriginatedMessage.split_pane_request:type_name -> iterm2.SplitPaneRequest
 	135, // 10: iterm2.ClientOriginatedMessage.get_profile_property_request:type_name -> iterm2.GetProfilePropertyRequest
 	96,  // 11: iterm2.ClientOriginatedMessage.set_property_request:type_name -> iterm2.SetPropertyRequest
 	94,  // 12: iterm2.ClientOriginatedMessage.get_property_request:type_name -> iterm2.GetPropertyRequest
@@ -16473,10 +16658,10 @@ var file_api_proto_depIdxs = []int32{
 	108, // 38: iterm2.ServerOriginatedMessage.notification_response:type_name -> iterm2.NotificationResponse
 	100, // 39: iterm2.ServerOriginatedMessage.register_tool_response:type_name -> iterm2.RegisterToolResponse
 	139, // 40: iterm2.ServerOriginatedMessage.set_profile_property_response:type_name -> iterm2.SetProfilePropertyResponse
-	159, // 41: iterm2.ServerOriginatedMessage.list_sessions_response:type_name -> iterm2.ListSessionsResponse
+	160, // 41: iterm2.ServerOriginatedMessage.list_sessions_response:type_name -> iterm2.ListSessionsResponse
 	153, // 42: iterm2.ServerOriginatedMessage.send_text_response:type_name -> iterm2.SendTextResponse
-	161, // 43: iterm2.ServerOriginatedMessage.create_tab_response:type_name -> iterm2.CreateTabResponse
-	163, // 44: iterm2.ServerOriginatedMessage.split_pane_response:type_name -> iterm2.SplitPaneResponse
+	162, // 43: iterm2.ServerOriginatedMessage.create_tab_response:type_name -> iterm2.CreateTabResponse
+	164, // 44: iterm2.ServerOriginatedMessage.split_pane_response:type_name -> iterm2.SplitPaneResponse
 	137, // 45: iterm2.ServerOriginatedMessage.get_profile_property_response:type_name -> iterm2.GetProfilePropertyResponse
 	97,  // 46: iterm2.ServerOriginatedMessage.set_property_response:type_name -> iterm2.SetPropertyResponse
 	95,  // 47: iterm2.ServerOriginatedMessage.get_property_response:type_name -> iterm2.GetPropertyResponse
@@ -16503,72 +16688,72 @@ var file_api_proto_depIdxs = []int32{
 	134, // 68: iterm2.ServerOriginatedMessage.list_prompts_response:type_name -> iterm2.ListPromptsResponse
 	130, // 69: iterm2.ServerOriginatedMessage.screenshot_response:type_name -> iterm2.ScreenshotResponse
 	109, // 70: iterm2.ServerOriginatedMessage.notification:type_name -> iterm2.Notification
-	164, // 71: iterm2.InvokeFunctionRequest.tab:type_name -> iterm2.InvokeFunctionRequest.Tab
-	165, // 72: iterm2.InvokeFunctionRequest.session:type_name -> iterm2.InvokeFunctionRequest.Session
-	166, // 73: iterm2.InvokeFunctionRequest.window:type_name -> iterm2.InvokeFunctionRequest.Window
-	167, // 74: iterm2.InvokeFunctionRequest.app:type_name -> iterm2.InvokeFunctionRequest.App
-	168, // 75: iterm2.InvokeFunctionRequest.method:type_name -> iterm2.InvokeFunctionRequest.Method
-	169, // 76: iterm2.InvokeFunctionResponse.error:type_name -> iterm2.InvokeFunctionResponse.Error
-	170, // 77: iterm2.InvokeFunctionResponse.success:type_name -> iterm2.InvokeFunctionResponse.Success
-	171, // 78: iterm2.CloseRequest.tabs:type_name -> iterm2.CloseRequest.CloseTabs
-	172, // 79: iterm2.CloseRequest.sessions:type_name -> iterm2.CloseRequest.CloseSessions
-	173, // 80: iterm2.CloseRequest.windows:type_name -> iterm2.CloseRequest.CloseWindows
+	165, // 71: iterm2.InvokeFunctionRequest.tab:type_name -> iterm2.InvokeFunctionRequest.Tab
+	166, // 72: iterm2.InvokeFunctionRequest.session:type_name -> iterm2.InvokeFunctionRequest.Session
+	167, // 73: iterm2.InvokeFunctionRequest.window:type_name -> iterm2.InvokeFunctionRequest.Window
+	168, // 74: iterm2.InvokeFunctionRequest.app:type_name -> iterm2.InvokeFunctionRequest.App
+	169, // 75: iterm2.InvokeFunctionRequest.method:type_name -> iterm2.InvokeFunctionRequest.Method
+	170, // 76: iterm2.InvokeFunctionResponse.error:type_name -> iterm2.InvokeFunctionResponse.Error
+	171, // 77: iterm2.InvokeFunctionResponse.success:type_name -> iterm2.InvokeFunctionResponse.Success
+	172, // 78: iterm2.CloseRequest.tabs:type_name -> iterm2.CloseRequest.CloseTabs
+	173, // 79: iterm2.CloseRequest.sessions:type_name -> iterm2.CloseRequest.CloseSessions
+	174, // 80: iterm2.CloseRequest.windows:type_name -> iterm2.CloseRequest.CloseWindows
 	8,   // 81: iterm2.CloseResponse.statuses:type_name -> iterm2.CloseResponse.Status
 	72,  // 82: iterm2.SetBroadcastDomainsRequest.broadcast_domains:type_name -> iterm2.BroadcastDomain
 	9,   // 83: iterm2.SetBroadcastDomainsResponse.status:type_name -> iterm2.SetBroadcastDomainsResponse.Status
-	174, // 84: iterm2.StatusBarComponentRequest.open_popover:type_name -> iterm2.StatusBarComponentRequest.OpenPopover
+	175, // 84: iterm2.StatusBarComponentRequest.open_popover:type_name -> iterm2.StatusBarComponentRequest.OpenPopover
 	10,  // 85: iterm2.StatusBarComponentResponse.status:type_name -> iterm2.StatusBarComponentResponse.Status
 	144, // 86: iterm2.WindowedCoordRange.coord_range:type_name -> iterm2.CoordRange
 	143, // 87: iterm2.WindowedCoordRange.columns:type_name -> iterm2.Range
 	58,  // 88: iterm2.SubSelection.windowed_coord_range:type_name -> iterm2.WindowedCoordRange
 	0,   // 89: iterm2.SubSelection.selection_mode:type_name -> iterm2.SelectionMode
 	59,  // 90: iterm2.Selection.sub_selections:type_name -> iterm2.SubSelection
-	175, // 91: iterm2.SelectionRequest.get_selection_request:type_name -> iterm2.SelectionRequest.GetSelectionRequest
-	176, // 92: iterm2.SelectionRequest.set_selection_request:type_name -> iterm2.SelectionRequest.SetSelectionRequest
+	176, // 91: iterm2.SelectionRequest.get_selection_request:type_name -> iterm2.SelectionRequest.GetSelectionRequest
+	177, // 92: iterm2.SelectionRequest.set_selection_request:type_name -> iterm2.SelectionRequest.SetSelectionRequest
 	11,  // 93: iterm2.SelectionResponse.status:type_name -> iterm2.SelectionResponse.Status
-	177, // 94: iterm2.SelectionResponse.get_selection_response:type_name -> iterm2.SelectionResponse.GetSelectionResponse
-	178, // 95: iterm2.SelectionResponse.set_selection_response:type_name -> iterm2.SelectionResponse.SetSelectionResponse
-	179, // 96: iterm2.ColorPresetRequest.list_presets:type_name -> iterm2.ColorPresetRequest.ListPresets
-	180, // 97: iterm2.ColorPresetRequest.get_preset:type_name -> iterm2.ColorPresetRequest.GetPreset
-	181, // 98: iterm2.ColorPresetResponse.list_presets:type_name -> iterm2.ColorPresetResponse.ListPresets
-	182, // 99: iterm2.ColorPresetResponse.get_preset:type_name -> iterm2.ColorPresetResponse.GetPreset
+	178, // 94: iterm2.SelectionResponse.get_selection_response:type_name -> iterm2.SelectionResponse.GetSelectionResponse
+	179, // 95: iterm2.SelectionResponse.set_selection_response:type_name -> iterm2.SelectionResponse.SetSelectionResponse
+	180, // 96: iterm2.ColorPresetRequest.list_presets:type_name -> iterm2.ColorPresetRequest.ListPresets
+	181, // 97: iterm2.ColorPresetRequest.get_preset:type_name -> iterm2.ColorPresetRequest.GetPreset
+	182, // 98: iterm2.ColorPresetResponse.list_presets:type_name -> iterm2.ColorPresetResponse.ListPresets
+	183, // 99: iterm2.ColorPresetResponse.get_preset:type_name -> iterm2.ColorPresetResponse.GetPreset
 	12,  // 100: iterm2.ColorPresetResponse.status:type_name -> iterm2.ColorPresetResponse.Status
-	184, // 101: iterm2.PreferencesRequest.requests:type_name -> iterm2.PreferencesRequest.Request
-	189, // 102: iterm2.PreferencesResponse.results:type_name -> iterm2.PreferencesResponse.Result
-	195, // 103: iterm2.ReorderTabsRequest.assignments:type_name -> iterm2.ReorderTabsRequest.Assignment
+	185, // 101: iterm2.PreferencesRequest.requests:type_name -> iterm2.PreferencesRequest.Request
+	190, // 102: iterm2.PreferencesResponse.results:type_name -> iterm2.PreferencesResponse.Result
+	196, // 103: iterm2.ReorderTabsRequest.assignments:type_name -> iterm2.ReorderTabsRequest.Assignment
 	15,  // 104: iterm2.ReorderTabsResponse.status:type_name -> iterm2.ReorderTabsResponse.Status
-	196, // 105: iterm2.TmuxRequest.list_connections:type_name -> iterm2.TmuxRequest.ListConnections
-	197, // 106: iterm2.TmuxRequest.send_command:type_name -> iterm2.TmuxRequest.SendCommand
-	198, // 107: iterm2.TmuxRequest.set_window_visible:type_name -> iterm2.TmuxRequest.SetWindowVisible
-	199, // 108: iterm2.TmuxRequest.create_window:type_name -> iterm2.TmuxRequest.CreateWindow
-	200, // 109: iterm2.TmuxResponse.list_connections:type_name -> iterm2.TmuxResponse.ListConnections
-	201, // 110: iterm2.TmuxResponse.send_command:type_name -> iterm2.TmuxResponse.SendCommand
-	202, // 111: iterm2.TmuxResponse.set_window_visible:type_name -> iterm2.TmuxResponse.SetWindowVisible
-	203, // 112: iterm2.TmuxResponse.create_window:type_name -> iterm2.TmuxResponse.CreateWindow
+	197, // 105: iterm2.TmuxRequest.list_connections:type_name -> iterm2.TmuxRequest.ListConnections
+	198, // 106: iterm2.TmuxRequest.send_command:type_name -> iterm2.TmuxRequest.SendCommand
+	199, // 107: iterm2.TmuxRequest.set_window_visible:type_name -> iterm2.TmuxRequest.SetWindowVisible
+	200, // 108: iterm2.TmuxRequest.create_window:type_name -> iterm2.TmuxRequest.CreateWindow
+	201, // 109: iterm2.TmuxResponse.list_connections:type_name -> iterm2.TmuxResponse.ListConnections
+	202, // 110: iterm2.TmuxResponse.send_command:type_name -> iterm2.TmuxResponse.SendCommand
+	203, // 111: iterm2.TmuxResponse.set_window_visible:type_name -> iterm2.TmuxResponse.SetWindowVisible
+	204, // 112: iterm2.TmuxResponse.create_window:type_name -> iterm2.TmuxResponse.CreateWindow
 	16,  // 113: iterm2.TmuxResponse.status:type_name -> iterm2.TmuxResponse.Status
 	72,  // 114: iterm2.GetBroadcastDomainsResponse.broadcast_domains:type_name -> iterm2.BroadcastDomain
 	158, // 115: iterm2.SetTabLayoutRequest.root:type_name -> iterm2.SplitTreeNode
 	17,  // 116: iterm2.SetTabLayoutResponse.status:type_name -> iterm2.SetTabLayoutResponse.Status
 	18,  // 117: iterm2.MenuItemResponse.status:type_name -> iterm2.MenuItemResponse.Status
 	19,  // 118: iterm2.RestartSessionResponse.status:type_name -> iterm2.RestartSessionResponse.Status
-	205, // 119: iterm2.ListProfilesResponse.profiles:type_name -> iterm2.ListProfilesResponse.Profile
+	206, // 119: iterm2.ListProfilesResponse.profiles:type_name -> iterm2.ListProfilesResponse.Profile
 	124, // 120: iterm2.FocusResponse.notifications:type_name -> iterm2.FocusChangedNotification
 	20,  // 121: iterm2.SavedArrangementRequest.action:type_name -> iterm2.SavedArrangementRequest.Action
 	21,  // 122: iterm2.SavedArrangementResponse.status:type_name -> iterm2.SavedArrangementResponse.Status
-	206, // 123: iterm2.VariableRequest.set:type_name -> iterm2.VariableRequest.Set
+	207, // 123: iterm2.VariableRequest.set:type_name -> iterm2.VariableRequest.Set
 	22,  // 124: iterm2.VariableResponse.status:type_name -> iterm2.VariableResponse.Status
-	207, // 125: iterm2.ActivateRequest.activate_app:type_name -> iterm2.ActivateRequest.App
+	208, // 125: iterm2.ActivateRequest.activate_app:type_name -> iterm2.ActivateRequest.App
 	23,  // 126: iterm2.ActivateResponse.status:type_name -> iterm2.ActivateResponse.Status
 	24,  // 127: iterm2.InjectResponse.status:type_name -> iterm2.InjectResponse.Status
 	25,  // 128: iterm2.GetPropertyResponse.status:type_name -> iterm2.GetPropertyResponse.Status
 	26,  // 129: iterm2.SetPropertyResponse.status:type_name -> iterm2.SetPropertyResponse.Status
 	27,  // 130: iterm2.RegisterToolRequest.tool_type:type_name -> iterm2.RegisterToolRequest.ToolType
-	208, // 131: iterm2.RPCRegistrationRequest.arguments:type_name -> iterm2.RPCRegistrationRequest.RPCArgumentSignature
-	209, // 132: iterm2.RPCRegistrationRequest.defaults:type_name -> iterm2.RPCRegistrationRequest.RPCArgument
+	209, // 131: iterm2.RPCRegistrationRequest.arguments:type_name -> iterm2.RPCRegistrationRequest.RPCArgumentSignature
+	210, // 132: iterm2.RPCRegistrationRequest.defaults:type_name -> iterm2.RPCRegistrationRequest.RPCArgument
 	28,  // 133: iterm2.RPCRegistrationRequest.role:type_name -> iterm2.RPCRegistrationRequest.Role
-	210, // 134: iterm2.RPCRegistrationRequest.session_title_attributes:type_name -> iterm2.RPCRegistrationRequest.SessionTitleAttributes
-	211, // 135: iterm2.RPCRegistrationRequest.status_bar_component_attributes:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes
-	212, // 136: iterm2.RPCRegistrationRequest.context_menu_attributes:type_name -> iterm2.RPCRegistrationRequest.ContextMenuAttributes
+	211, // 134: iterm2.RPCRegistrationRequest.session_title_attributes:type_name -> iterm2.RPCRegistrationRequest.SessionTitleAttributes
+	212, // 135: iterm2.RPCRegistrationRequest.status_bar_component_attributes:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes
+	213, // 136: iterm2.RPCRegistrationRequest.context_menu_attributes:type_name -> iterm2.RPCRegistrationRequest.ContextMenuAttributes
 	31,  // 137: iterm2.RegisterToolResponse.status:type_name -> iterm2.RegisterToolResponse.Status
 	2,   // 138: iterm2.KeystrokePattern.required_modifiers:type_name -> iterm2.Modifiers
 	2,   // 139: iterm2.KeystrokePattern.forbidden_modifiers:type_name -> iterm2.Modifiers
@@ -16599,7 +16784,7 @@ var file_api_proto_depIdxs = []int32{
 	110, // 164: iterm2.Notification.profile_changed_notification:type_name -> iterm2.ProfileChangedNotification
 	3,   // 165: iterm2.VariableChangedNotification.scope:type_name -> iterm2.VariableScope
 	72,  // 166: iterm2.BroadcastDomainsChangedNotification.broadcast_domains:type_name -> iterm2.BroadcastDomain
-	215, // 167: iterm2.ServerOriginatedRPC.arguments:type_name -> iterm2.ServerOriginatedRPC.RPCArgument
+	216, // 167: iterm2.ServerOriginatedRPC.arguments:type_name -> iterm2.ServerOriginatedRPC.RPCArgument
 	113, // 168: iterm2.ServerOriginatedRPCNotification.rpc:type_name -> iterm2.ServerOriginatedRPC
 	2,   // 169: iterm2.KeystrokeNotification.modifiers:type_name -> iterm2.Modifiers
 	33,  // 170: iterm2.KeystrokeNotification.action:type_name -> iterm2.KeystrokeNotification.Action
@@ -16607,8 +16792,8 @@ var file_api_proto_depIdxs = []int32{
 	117, // 172: iterm2.PromptNotification.prompt:type_name -> iterm2.PromptNotificationPrompt
 	118, // 173: iterm2.PromptNotification.command_start:type_name -> iterm2.PromptNotificationCommandStart
 	119, // 174: iterm2.PromptNotification.command_end:type_name -> iterm2.PromptNotificationCommandEnd
-	216, // 175: iterm2.FocusChangedNotification.window:type_name -> iterm2.FocusChangedNotification.Window
-	159, // 176: iterm2.LayoutChangedNotification.list_sessions_response:type_name -> iterm2.ListSessionsResponse
+	217, // 175: iterm2.FocusChangedNotification.window:type_name -> iterm2.FocusChangedNotification.Window
+	160, // 176: iterm2.LayoutChangedNotification.list_sessions_response:type_name -> iterm2.ListSessionsResponse
 	142, // 177: iterm2.GetBufferRequest.line_range:type_name -> iterm2.LineRange
 	35,  // 178: iterm2.GetBufferResponse.status:type_name -> iterm2.GetBufferResponse.Status
 	143, // 179: iterm2.GetBufferResponse.range:type_name -> iterm2.Range
@@ -16625,8 +16810,8 @@ var file_api_proto_depIdxs = []int32{
 	39,  // 190: iterm2.ListPromptsResponse.status:type_name -> iterm2.ListPromptsResponse.Status
 	40,  // 191: iterm2.GetProfilePropertyResponse.status:type_name -> iterm2.GetProfilePropertyResponse.Status
 	136, // 192: iterm2.GetProfilePropertyResponse.properties:type_name -> iterm2.ProfileProperty
-	217, // 193: iterm2.SetProfilePropertyRequest.guid_list:type_name -> iterm2.SetProfilePropertyRequest.GuidList
-	218, // 194: iterm2.SetProfilePropertyRequest.assignments:type_name -> iterm2.SetProfilePropertyRequest.Assignment
+	218, // 193: iterm2.SetProfilePropertyRequest.guid_list:type_name -> iterm2.SetProfilePropertyRequest.GuidList
+	219, // 194: iterm2.SetProfilePropertyRequest.assignments:type_name -> iterm2.SetProfilePropertyRequest.Assignment
 	41,  // 195: iterm2.SetProfilePropertyResponse.status:type_name -> iterm2.SetProfilePropertyResponse.Status
 	42,  // 196: iterm2.TransactionResponse.status:type_name -> iterm2.TransactionResponse.Status
 	58,  // 197: iterm2.LineRange.windowed_coord_range:type_name -> iterm2.WindowedCoordRange
@@ -16647,48 +16832,50 @@ var file_api_proto_depIdxs = []int32{
 	154, // 212: iterm2.Frame.size:type_name -> iterm2.Size
 	156, // 213: iterm2.SessionSummary.frame:type_name -> iterm2.Frame
 	154, // 214: iterm2.SessionSummary.grid_size:type_name -> iterm2.Size
-	219, // 215: iterm2.SplitTreeNode.links:type_name -> iterm2.SplitTreeNode.SplitTreeLink
-	220, // 216: iterm2.ListSessionsResponse.windows:type_name -> iterm2.ListSessionsResponse.Window
-	157, // 217: iterm2.ListSessionsResponse.buried_sessions:type_name -> iterm2.SessionSummary
-	136, // 218: iterm2.CreateTabRequest.custom_profile_properties:type_name -> iterm2.ProfileProperty
-	45,  // 219: iterm2.CreateTabResponse.status:type_name -> iterm2.CreateTabResponse.Status
-	46,  // 220: iterm2.SplitPaneRequest.split_direction:type_name -> iterm2.SplitPaneRequest.SplitDirection
-	136, // 221: iterm2.SplitPaneRequest.custom_profile_properties:type_name -> iterm2.ProfileProperty
-	47,  // 222: iterm2.SplitPaneResponse.status:type_name -> iterm2.SplitPaneResponse.Status
-	7,   // 223: iterm2.InvokeFunctionResponse.Error.status:type_name -> iterm2.InvokeFunctionResponse.Status
-	154, // 224: iterm2.StatusBarComponentRequest.OpenPopover.size:type_name -> iterm2.Size
-	60,  // 225: iterm2.SelectionRequest.SetSelectionRequest.selection:type_name -> iterm2.Selection
-	60,  // 226: iterm2.SelectionResponse.GetSelectionResponse.selection:type_name -> iterm2.Selection
-	183, // 227: iterm2.ColorPresetResponse.GetPreset.color_settings:type_name -> iterm2.ColorPresetResponse.GetPreset.ColorSetting
-	185, // 228: iterm2.PreferencesRequest.Request.set_preference_request:type_name -> iterm2.PreferencesRequest.Request.SetPreference
-	186, // 229: iterm2.PreferencesRequest.Request.get_preference_request:type_name -> iterm2.PreferencesRequest.Request.GetPreference
-	187, // 230: iterm2.PreferencesRequest.Request.set_default_profile_request:type_name -> iterm2.PreferencesRequest.Request.SetDefaultProfile
-	188, // 231: iterm2.PreferencesRequest.Request.get_default_profile_request:type_name -> iterm2.PreferencesRequest.Request.GetDefaultProfile
-	193, // 232: iterm2.PreferencesResponse.Result.unrecognized_request:type_name -> iterm2.PreferencesResponse.Result.UnrecognizedResult
-	190, // 233: iterm2.PreferencesResponse.Result.set_preference_result:type_name -> iterm2.PreferencesResponse.Result.SetPreferenceResult
-	191, // 234: iterm2.PreferencesResponse.Result.get_preference_result:type_name -> iterm2.PreferencesResponse.Result.GetPreferenceResult
-	192, // 235: iterm2.PreferencesResponse.Result.set_default_profile_result:type_name -> iterm2.PreferencesResponse.Result.SetDefaultProfileResult
-	194, // 236: iterm2.PreferencesResponse.Result.get_default_profile_result:type_name -> iterm2.PreferencesResponse.Result.GetDefaultProfileResult
-	13,  // 237: iterm2.PreferencesResponse.Result.SetPreferenceResult.status:type_name -> iterm2.PreferencesResponse.Result.SetPreferenceResult.Status
-	14,  // 238: iterm2.PreferencesResponse.Result.SetDefaultProfileResult.status:type_name -> iterm2.PreferencesResponse.Result.SetDefaultProfileResult.Status
-	204, // 239: iterm2.TmuxResponse.ListConnections.connections:type_name -> iterm2.TmuxResponse.ListConnections.Connection
-	136, // 240: iterm2.ListProfilesResponse.Profile.properties:type_name -> iterm2.ProfileProperty
-	213, // 241: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.knobs:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob
-	214, // 242: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.icons:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Icon
-	29,  // 243: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.format:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Format
-	30,  // 244: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob.type:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob.Type
-	34,  // 245: iterm2.FocusChangedNotification.Window.window_status:type_name -> iterm2.FocusChangedNotification.Window.WindowStatus
-	157, // 246: iterm2.SplitTreeNode.SplitTreeLink.session:type_name -> iterm2.SessionSummary
-	158, // 247: iterm2.SplitTreeNode.SplitTreeLink.node:type_name -> iterm2.SplitTreeNode
-	221, // 248: iterm2.ListSessionsResponse.Window.tabs:type_name -> iterm2.ListSessionsResponse.Tab
-	156, // 249: iterm2.ListSessionsResponse.Window.frame:type_name -> iterm2.Frame
-	158, // 250: iterm2.ListSessionsResponse.Tab.root:type_name -> iterm2.SplitTreeNode
-	157, // 251: iterm2.ListSessionsResponse.Tab.minimized_sessions:type_name -> iterm2.SessionSummary
-	252, // [252:252] is the sub-list for method output_type
-	252, // [252:252] is the sub-list for method input_type
-	252, // [252:252] is the sub-list for extension type_name
-	252, // [252:252] is the sub-list for extension extendee
-	0,   // [0:252] is the sub-list for field type_name
+	220, // 215: iterm2.SplitTreeNode.links:type_name -> iterm2.SplitTreeNode.SplitTreeLink
+	157, // 216: iterm2.FloatingPane.session:type_name -> iterm2.SessionSummary
+	221, // 217: iterm2.ListSessionsResponse.windows:type_name -> iterm2.ListSessionsResponse.Window
+	157, // 218: iterm2.ListSessionsResponse.buried_sessions:type_name -> iterm2.SessionSummary
+	136, // 219: iterm2.CreateTabRequest.custom_profile_properties:type_name -> iterm2.ProfileProperty
+	45,  // 220: iterm2.CreateTabResponse.status:type_name -> iterm2.CreateTabResponse.Status
+	46,  // 221: iterm2.SplitPaneRequest.split_direction:type_name -> iterm2.SplitPaneRequest.SplitDirection
+	136, // 222: iterm2.SplitPaneRequest.custom_profile_properties:type_name -> iterm2.ProfileProperty
+	47,  // 223: iterm2.SplitPaneResponse.status:type_name -> iterm2.SplitPaneResponse.Status
+	7,   // 224: iterm2.InvokeFunctionResponse.Error.status:type_name -> iterm2.InvokeFunctionResponse.Status
+	154, // 225: iterm2.StatusBarComponentRequest.OpenPopover.size:type_name -> iterm2.Size
+	60,  // 226: iterm2.SelectionRequest.SetSelectionRequest.selection:type_name -> iterm2.Selection
+	60,  // 227: iterm2.SelectionResponse.GetSelectionResponse.selection:type_name -> iterm2.Selection
+	184, // 228: iterm2.ColorPresetResponse.GetPreset.color_settings:type_name -> iterm2.ColorPresetResponse.GetPreset.ColorSetting
+	186, // 229: iterm2.PreferencesRequest.Request.set_preference_request:type_name -> iterm2.PreferencesRequest.Request.SetPreference
+	187, // 230: iterm2.PreferencesRequest.Request.get_preference_request:type_name -> iterm2.PreferencesRequest.Request.GetPreference
+	188, // 231: iterm2.PreferencesRequest.Request.set_default_profile_request:type_name -> iterm2.PreferencesRequest.Request.SetDefaultProfile
+	189, // 232: iterm2.PreferencesRequest.Request.get_default_profile_request:type_name -> iterm2.PreferencesRequest.Request.GetDefaultProfile
+	194, // 233: iterm2.PreferencesResponse.Result.unrecognized_request:type_name -> iterm2.PreferencesResponse.Result.UnrecognizedResult
+	191, // 234: iterm2.PreferencesResponse.Result.set_preference_result:type_name -> iterm2.PreferencesResponse.Result.SetPreferenceResult
+	192, // 235: iterm2.PreferencesResponse.Result.get_preference_result:type_name -> iterm2.PreferencesResponse.Result.GetPreferenceResult
+	193, // 236: iterm2.PreferencesResponse.Result.set_default_profile_result:type_name -> iterm2.PreferencesResponse.Result.SetDefaultProfileResult
+	195, // 237: iterm2.PreferencesResponse.Result.get_default_profile_result:type_name -> iterm2.PreferencesResponse.Result.GetDefaultProfileResult
+	13,  // 238: iterm2.PreferencesResponse.Result.SetPreferenceResult.status:type_name -> iterm2.PreferencesResponse.Result.SetPreferenceResult.Status
+	14,  // 239: iterm2.PreferencesResponse.Result.SetDefaultProfileResult.status:type_name -> iterm2.PreferencesResponse.Result.SetDefaultProfileResult.Status
+	205, // 240: iterm2.TmuxResponse.ListConnections.connections:type_name -> iterm2.TmuxResponse.ListConnections.Connection
+	136, // 241: iterm2.ListProfilesResponse.Profile.properties:type_name -> iterm2.ProfileProperty
+	214, // 242: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.knobs:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob
+	215, // 243: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.icons:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Icon
+	29,  // 244: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.format:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Format
+	30,  // 245: iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob.type:type_name -> iterm2.RPCRegistrationRequest.StatusBarComponentAttributes.Knob.Type
+	34,  // 246: iterm2.FocusChangedNotification.Window.window_status:type_name -> iterm2.FocusChangedNotification.Window.WindowStatus
+	157, // 247: iterm2.SplitTreeNode.SplitTreeLink.session:type_name -> iterm2.SessionSummary
+	158, // 248: iterm2.SplitTreeNode.SplitTreeLink.node:type_name -> iterm2.SplitTreeNode
+	222, // 249: iterm2.ListSessionsResponse.Window.tabs:type_name -> iterm2.ListSessionsResponse.Tab
+	156, // 250: iterm2.ListSessionsResponse.Window.frame:type_name -> iterm2.Frame
+	158, // 251: iterm2.ListSessionsResponse.Tab.root:type_name -> iterm2.SplitTreeNode
+	157, // 252: iterm2.ListSessionsResponse.Tab.minimized_sessions:type_name -> iterm2.SessionSummary
+	159, // 253: iterm2.ListSessionsResponse.Tab.floating_panes:type_name -> iterm2.FloatingPane
+	254, // [254:254] is the sub-list for method output_type
+	254, // [254:254] is the sub-list for method input_type
+	254, // [254:254] is the sub-list for extension type_name
+	254, // [254:254] is the sub-list for extension extendee
+	0,   // [0:254] is the sub-list for field type_name
 }
 
 func init() { file_api_proto_init() }
@@ -16880,20 +17067,20 @@ func file_api_proto_init() {
 		(*CellStyle_BgRgb)(nil),
 		(*CellStyle_BgAlternatePlacementY)(nil),
 	}
-	file_api_proto_msgTypes[136].OneofWrappers = []any{
+	file_api_proto_msgTypes[137].OneofWrappers = []any{
 		(*PreferencesRequest_Request_SetPreferenceRequest)(nil),
 		(*PreferencesRequest_Request_GetPreferenceRequest)(nil),
 		(*PreferencesRequest_Request_SetDefaultProfileRequest)(nil),
 		(*PreferencesRequest_Request_GetDefaultProfileRequest)(nil),
 	}
-	file_api_proto_msgTypes[141].OneofWrappers = []any{
+	file_api_proto_msgTypes[142].OneofWrappers = []any{
 		(*PreferencesResponse_Result_UnrecognizedRequest)(nil),
 		(*PreferencesResponse_Result_SetPreferenceResult_)(nil),
 		(*PreferencesResponse_Result_GetPreferenceResult_)(nil),
 		(*PreferencesResponse_Result_SetDefaultProfileResult_)(nil),
 		(*PreferencesResponse_Result_GetDefaultProfileResult_)(nil),
 	}
-	file_api_proto_msgTypes[171].OneofWrappers = []any{
+	file_api_proto_msgTypes[172].OneofWrappers = []any{
 		(*SplitTreeNode_SplitTreeLink_Session)(nil),
 		(*SplitTreeNode_SplitTreeLink_Node)(nil),
 	}
@@ -16903,7 +17090,7 @@ func file_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_proto_rawDesc), len(file_api_proto_rawDesc)),
 			NumEnums:      48,
-			NumMessages:   174,
+			NumMessages:   175,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

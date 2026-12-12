@@ -198,3 +198,31 @@ func (c *Conn) SetProfileProperties(ctx context.Context, guids []string, values 
 func (p *Persistent) SetProfileProperties(ctx context.Context, guids []string, values map[string]any) error {
 	return api{p}.SetProfileProperties(ctx, guids, values)
 }
+
+// Arrangements returns the names of iTerm2's saved window arrangements.
+func (c *Conn) Arrangements(ctx context.Context) ([]string, error) { return api{c}.Arrangements(ctx) }
+
+// SaveArrangement saves the open windows, or only windowID's tabs, as a named arrangement.
+func (c *Conn) SaveArrangement(ctx context.Context, name, windowID string) error {
+	return api{c}.SaveArrangement(ctx, name, windowID)
+}
+
+// RestoreArrangement opens a saved arrangement, as tabs of windowID when one is given.
+func (c *Conn) RestoreArrangement(ctx context.Context, name, windowID string) error {
+	return api{c}.RestoreArrangement(ctx, name, windowID)
+}
+
+// Arrangements is [Conn.Arrangements] on whichever connection is current.
+func (p *Persistent) Arrangements(ctx context.Context) ([]string, error) {
+	return api{p}.Arrangements(ctx)
+}
+
+// SaveArrangement is [Conn.SaveArrangement] on whichever connection is current.
+func (p *Persistent) SaveArrangement(ctx context.Context, name, windowID string) error {
+	return api{p}.SaveArrangement(ctx, name, windowID)
+}
+
+// RestoreArrangement is [Conn.RestoreArrangement] on whichever connection is current.
+func (p *Persistent) RestoreArrangement(ctx context.Context, name, windowID string) error {
+	return api{p}.RestoreArrangement(ctx, name, windowID)
+}

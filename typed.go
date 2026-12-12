@@ -176,3 +176,14 @@ func (p *Persistent) SetVariables(ctx context.Context, scope VariableScope, iden
 func (p *Persistent) SetStringVariable(ctx context.Context, scope VariableScope, identifier, name, value string) error {
 	return api{p}.SetStringVariable(ctx, scope, identifier, name, value)
 }
+
+// ListProfiles returns iTerm2's profiles, limited to guids when there are any and to the named
+// properties when there are any. Naming the properties keeps the answer small.
+func (c *Conn) ListProfiles(ctx context.Context, guids []string, properties ...string) ([]Profile, error) {
+	return api{c}.ListProfiles(ctx, guids, properties...)
+}
+
+// ListProfiles is [Conn.ListProfiles] on whichever connection is current.
+func (p *Persistent) ListProfiles(ctx context.Context, guids []string, properties ...string) ([]Profile, error) {
+	return api{p}.ListProfiles(ctx, guids, properties...)
+}

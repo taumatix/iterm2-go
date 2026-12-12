@@ -84,6 +84,14 @@ of its buffer, scrollback included:
 
 Both return plain text. For styles or the cell each character sits in, send the request yourself.
 
+## Profiles
+
+`conn.ListProfiles(ctx, guids, properties...)` returns iTerm2's profiles, limited to those GUIDs when you give
+any and to the properties you name. `session.ProfileProperties(ctx, keys...)` reads the profile a session is using,
+as the session holds it. A `Profile` maps each property name to the JSON iTerm2 sent, and has `GUID()` and `Name()`
+for the two you usually want. The names are in `SetProfilePropertyRequest` in `api.proto`. Changing a profile still
+goes through `Conn.Do`.
+
 ## Anything else in the API
 
 `Conn.Do` sends any request in iTerm2's `api.proto` and returns the response. The Go types are in

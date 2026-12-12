@@ -30,7 +30,8 @@ ITERM2_LIVE=1 go test -run TestLive -v ./...
   branch, not yet released). [Check the identifier and name](/events/#watch-a-variable).
 - A `Subscribe` with `iterm2.SessionActive` delivers nothing (the main branch refuses it with an error instead, not yet released).
 - On a `Persistent`, if iTerm2 refuses to register a function, title or menu item again after a
-  restart, it stops answering and `RPCRegistration` gives you no error to read.
+  restart, it stops answering. After 0.10.0 the registration's `Done` closes and `Err` says why; before,
+  there was no error to read.
 - No typed methods for profiles, screen contents, prompts, transactions, saved arrangements, the
   main menu or session notes. Use [`Conn.Do`](/control/#anything-else-in-the-api).
 - No typed status-bar components.

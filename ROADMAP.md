@@ -50,13 +50,6 @@ permission of its own? And does a per-session subscription survive a restart, wh
 whether iTerm2 restores sessions under their old ids? If it does not, a `DurableSubscription` for
 one session closes with `Err()` after every restart. Fold this into entry 1's live run.
 
-## 2c. A re-registration iTerm2 refuses after a reconnect is silent
-
-Symptom: a function, title provider or context-menu item stops answering and the program is not
-told. Trigger: `Persistent` reconnects and iTerm2 refuses the registration. Established by reading
-`persistent.go` and `rpc.go`: the `DurableSubscription` closes with `Err()`, but `RPCRegistration`
-exposes no error and `Reconnect` carries one for tools only (`ToolErr`).
-
 ## 3. Split a pane relative to the tree
 
 v0.5.0 exposes the split tree read-only. `SplitPane` acts on one session (with `Before` and a

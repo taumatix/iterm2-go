@@ -313,3 +313,65 @@ func TestAPersistentHandlerIsCancelledWhenItsConnectionDropsAndTheNextCallStillR
 	case <-time.After(300 * time.Millisecond):
 	}
 }
+
+// refusingTheSecondRegistration accepts every request, and the second RPC registration with a
+// status iTerm2 gives for a registration it will not take: after a restart the name may be taken.
+func refusingTheSecondRegistration() fakeiterm.Option {
+	var mu sync.Mutex
+	registrations := 0
+	return fakeiterm.WithHandler(func(req *apipb.ClientOriginatedMessage) *apipb.ServerOriginatedMessage {
+		status := apipb.NotificationResponse_OK
+		if nr := req.GetNotificationRequest(); nr != nil && nr.GetSubscribe() && nr.GetRpcRegistrationRequest() != nil {
+			mu.Lock()
+			registrations++
+			if registrations > 1 {
+				status = apipb.NotificationResponse_DUPLICATE_SERVER_ORIGINATED_RPC
+			}
+			mu.Unlock()
+		}
+		return &apipb.ServerOriginatedMessage{Submessage: &apipb.ServerOriginatedMessage_NotificationResponse{
+			NotificationResponse: &apipb.NotificationResponse{Status: status.Enum()},
+		}}
+	})
+}
+
+// A function iTerm2 will not register again after a restart stops answering; the registration says so.
+func TestARegistrationRefusedAfterAReconnectIsReported(t *testing.T) {
+	srv := startFake(t, refusingTheSecondRegistration())
+	p := connectPersistent(t, srv)
+	reg, err := p.RegisterRPC(testContext(t), greet)
+	require.NoError(t, err)
+
+	select {
+	case <-reg.Done():
+		t.Fatal("a live registration reported itself done")
+	default:
+	}
+	assert.NoError(t, reg.Err())
+
+	srv.CloseConnections()
+	nextReconnect(t, p)
+
+	select {
+	case <-reg.Done():
+	case <-time.After(5 * time.Second):
+		t.Fatal("a registration iTerm2 refused after the reconnect never said so")
+	}
+	require.Error(t, reg.Err())
+	assert.Contains(t, reg.Err().Error(), "re-subscribing")
+}
+
+// Unregister is not a failure: the registration is done and has no error.
+func TestAnUnregisteredFunctionIsDoneWithNoError(t *testing.T) {
+	srv := startFake(t, newRPCHost().option())
+	conn := connect(t, srv)
+	reg, err := conn.RegisterRPC(testContext(t), greet)
+	require.NoError(t, err)
+	require.NoError(t, reg.Unregister(testContext(t)))
+	select {
+	case <-reg.Done():
+	case <-time.After(5 * time.Second):
+		t.Fatal("an unregistered function was not done")
+	}
+	assert.NoError(t, reg.Err())
+}

@@ -27,7 +27,7 @@ library into your program brings the GPL's obligations with it.
 ## What it does not do
 
 - It controls iTerm2 only, and the default way of authorising a connection needs macOS.
-- Profiles, screen contents, transactions and the main menu have no typed methods. You reach them by
+- Profiles, transactions and the main menu have no typed methods. You reach them by
   [sending the protocol message yourself](/control/#anything-else-in-the-api).
 - It cannot register status-bar components through a typed method.
 - It does not have the floating-pane and context-submenu fields that newer iTerm2 releases added to

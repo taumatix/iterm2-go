@@ -60,9 +60,9 @@ the fake assumes.
 
 ## 4. Typed wrappers for the requests `Conn.Do` currently carries
 
-Reachable today but unergonomic: changing profiles (`SetProfileProperty`; `ListProfiles` and
-`Session.ProfileProperties` read them, against the fake only), prompts, transactions, saved arrangements, the main menu, and
-server-originated RPC. Screen text is typed (`Session.ScreenText`, `TrailingText`, against the fake
+Reachable today but unergonomic: prompts, transactions, saved arrangements, the main menu, and
+server-originated RPC. Profiles are typed (`ListProfiles`, `Session.ProfileProperties`, `SetProfileProperties` on a
+session and by GUID, against the fake only); screen text is typed (`Session.ScreenText`, `TrailingText`, against the fake
 only); styles and cell offsets are not. (`RegisterToolRequest` became
 `RegisterTool` in v0.6.0.)
 

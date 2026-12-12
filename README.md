@@ -233,8 +233,8 @@ be allowed to send Apple Events to iTerm2, so macOS may ask the user once.
 ### Anything else in the API
 
 The hand-written surface covers the session hierarchy, sending text, creating tabs and splits,
-closing things, variables, screen text, reading profiles and notifications. Everything else iTerm2 can do — changing
-profiles, transactions, styled screen contents — goes through `Conn.Do`. `session.ScreenText(ctx)` returns the
+closing things, variables, screen text, profiles and notifications. Everything else iTerm2 can do —
+transactions, styled screen contents — goes through `Conn.Do`. `session.ScreenText(ctx)` returns the
 lines on a screen; this reads the same screen with the styles and cells included:
 
 ```go

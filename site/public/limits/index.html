@@ -85,7 +85,7 @@ clone of the repository, this runs the live test, which opens and closes tabs:</
 <ul>
 <li>Every variable subscription on a connection receives every variable change (fixed on the main
 branch, not yet released). <a href="/events/#watch-a-variable">Check the identifier and name</a>.</li>
-<li>A <code>Subscribe</code> with <code>iterm2.SessionActive</code> delivers nothing.</li>
+<li>A <code>Subscribe</code> with <code>iterm2.SessionActive</code> delivers nothing (the main branch refuses it with an error instead, not yet released).</li>
 <li>On a <code>Persistent</code>, if iTerm2 refuses to register a function, title or menu item again after a
 restart, it stops answering and <code>RPCRegistration</code> gives you no error to read.</li>
 <li>No typed methods for profiles, screen contents, prompts, transactions, saved arrangements, the

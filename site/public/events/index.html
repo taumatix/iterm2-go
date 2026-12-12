@@ -81,9 +81,10 @@ changes. For anything else, such as screen updates, build the request:</p>
 	Session:          proto.String(sessionID), // or iterm2.SessionAll
 })
 </code></pre>
-<p>Give a real session id or <code>iterm2.SessionAll</code>. A subscription made with <code>iterm2.SessionActive</code>
-delivers nothing, because notifications carry real ids and the library matches them against what you
-asked for.</p>
+<p>Give a real session id or <code>iterm2.SessionAll</code>. After 0.10.0 a keystroke, screen, prompt, custom-escape or
+location subscription made with <code>iterm2.SessionActive</code> is refused with an error, because notifications
+carry real ids and the library matches them against what you asked for. In 0.10.0 and earlier it was
+accepted and delivered nothing.</p>
 <p><a href="/reference/#notification-types">The reference</a> lists every type and the field to read.</p>
 <h2 id="watch-a-variable">Watch a variable</h2>
 <pre><code class="language-go">sub, err := conn.SubscribeVariableChanges(ctx, iterm2.ScopeSession, sessionID, &quot;path&quot;)

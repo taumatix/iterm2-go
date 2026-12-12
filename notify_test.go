@@ -365,3 +365,37 @@ func TestVariableChangeNotificationsAreNotFilteredBySession(t *testing.T) {
 	got := receive(t, sub)
 	assert.Equal(t, "jobName", got.GetVariableChangedNotification().GetName())
 }
+
+// A subscription for "active" could never match: iTerm2 posts a notification with the real id of
+// the session, and the library compares that with what was asked for. It was accepted and stayed
+// silent, which is worse than an error. The types that watch one session refuse it.
+func TestSubscribeRefusesTheActiveSessionForPerSessionTypes(t *testing.T) {
+	conn := connect(t, startFake(t, acceptSubscriptions()))
+	for _, kind := range []apipb.NotificationType{
+		apipb.NotificationType_NOTIFY_ON_KEYSTROKE,
+		apipb.NotificationType_NOTIFY_ON_SCREEN_UPDATE,
+		apipb.NotificationType_NOTIFY_ON_PROMPT,
+		apipb.NotificationType_NOTIFY_ON_CUSTOM_ESCAPE_SEQUENCE,
+		apipb.NotificationType_NOTIFY_ON_LOCATION_CHANGE,
+	} {
+		_, err := conn.Subscribe(testContext(t), &apipb.NotificationRequest{
+			NotificationType: kind.Enum(), Session: proto.String(iterm2.SessionActive),
+		})
+		require.Error(t, err, kind.String())
+		assert.Contains(t, err.Error(), "active", kind.String())
+	}
+
+	// A real id and "all" are unaffected, and so is a type that does not use the session.
+	for _, session := range []string{iterm2.SessionAll, "w0t0p0"} {
+		sub, err := conn.Subscribe(testContext(t), &apipb.NotificationRequest{
+			NotificationType: apipb.NotificationType_NOTIFY_ON_KEYSTROKE.Enum(), Session: proto.String(session),
+		})
+		require.NoError(t, err, session)
+		require.NoError(t, sub.Unsubscribe(testContext(t)))
+	}
+	sub, err := conn.Subscribe(testContext(t), &apipb.NotificationRequest{
+		NotificationType: apipb.NotificationType_NOTIFY_ON_NEW_SESSION.Enum(), Session: proto.String(iterm2.SessionActive),
+	})
+	require.NoError(t, err, "a type that ignores the session is not refused")
+	require.NoError(t, sub.Unsubscribe(testContext(t)))
+}

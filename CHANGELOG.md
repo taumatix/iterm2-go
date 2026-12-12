@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`RPCRegistration.Done` and `Err`.** A function, title provider or menu item registered through a `Persistent` stopped answering, with nothing said, when iTerm2 refused to register it again after a restart (its name taken by then, say). `Done` closes when a registration will answer no more calls, and `Err` says why: the refusal, or nil after `Unregister`. `Persistent.RegisterRPC`, `RegisterTitleProvider` and `RegisterContextMenuItem` all return it.
+
 ### Fixed
 
 - **`Subscribe` refuses `SessionActive` for the per-session notification types.** A keystroke, screen, prompt, custom-escape or location subscription for `"active"` was accepted and never delivered, since iTerm2 names the session by its id in each notification. It is now an error that says to pass an id or `SessionAll`. Types that ignore the session, and variable subscriptions, are unaffected.

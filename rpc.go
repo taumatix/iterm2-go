@@ -82,6 +82,25 @@ type RPCRegistration struct {
 	unsubscribe func(context.Context) error
 	cancel      context.CancelFunc
 	wg          sync.WaitGroup
+
+	done chan struct{}
+	mu   sync.Mutex
+	err  error
+}
+
+// Done is closed when the registration will answer no more calls: after [RPCRegistration.Unregister], when
+// the connection ends (on a [Conn]), when [Persistent.Close] is called, or when iTerm2 refused the
+// registration on a new connection after a reconnect (on a [Persistent]).
+func (r *RPCRegistration) Done() <-chan struct{} { return r.done }
+
+// Err says why Done closed, once it has. It is nil while the registration is live and after an Unregister
+// or a Persistent's Close. It is set when iTerm2 refused the registration again after a reconnect, for
+// instance because the name was taken by then; the function has stopped answering, and a program that
+// needs it can register it again.
+func (r *RPCRegistration) Err() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.err
 }
 
 // Unregister stops the function. Calls already running are cancelled and
@@ -104,7 +123,7 @@ func (c *Conn) RegisterRPC(ctx context.Context, fn RPC) (*RPCRegistration, error
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(c, fn, sub.C(), sub.Unsubscribe, c.Done), nil
+	return serveRPC(c, fn, sub.C(), sub.Unsubscribe, c.Done, func() error { return nil }), nil
 }
 
 // RegisterRPC is [Conn.RegisterRPC] on a Persistent: the registration is a
@@ -119,7 +138,7 @@ func (p *Persistent) RegisterRPC(ctx context.Context, fn RPC) (*RPCRegistration,
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(p, fn, sub.C(), sub.Unsubscribe, p.currentConnGone), nil
+	return serveRPC(p, fn, sub.C(), sub.Unsubscribe, p.currentConnGone, sub.Err), nil
 }
 
 // currentConnGone returns a channel that closes when the connection a call has
@@ -138,13 +157,20 @@ func (p *Persistent) currentConnGone() <-chan struct{} {
 // serveRPC answers the calls arriving on calls. Every RPC subscription on a
 // connection hears every call, so each answers only those naming it. gone is
 // asked as a call arrives for the channel that closes when the connection it
-// came on ends, and the handler's context ends then too.
-func serveRPC(d doer, fn RPC, calls <-chan *apipb.Notification, unsubscribe func(context.Context) error, gone func() <-chan struct{}) *RPCRegistration {
+// came on ends, and the handler's context ends then too. why says, once calls has closed, why it did.
+func serveRPC(d doer, fn RPC, calls <-chan *apipb.Notification, unsubscribe func(context.Context) error, gone func() <-chan struct{}, why func() error) *RPCRegistration {
 	ctx, cancel := context.WithCancel(context.Background())
-	r := &RPCRegistration{unsubscribe: unsubscribe, cancel: cancel}
+	r := &RPCRegistration{unsubscribe: unsubscribe, cancel: cancel, done: make(chan struct{})}
 	r.wg.Add(1)
 	go func() {
 		defer r.wg.Done()
+		defer func() {
+			err := why()
+			r.mu.Lock()
+			r.err = err
+			r.mu.Unlock()
+			close(r.done)
+		}()
 		for n := range calls {
 			note := n.GetServerOriginatedRpcNotification()
 			if note.GetRpc().GetName() != fn.Name {

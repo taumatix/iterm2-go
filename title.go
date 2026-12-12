@@ -82,7 +82,7 @@ func (c *Conn) RegisterTitleProvider(ctx context.Context, t TitleProvider) (*RPC
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(c, t.fn(), sub.C(), sub.Unsubscribe, c.Done), nil
+	return serveRPC(c, t.fn(), sub.C(), sub.Unsubscribe, c.Done, func() error { return nil }), nil
 }
 
 // RegisterTitleProvider is [Conn.RegisterTitleProvider] on a Persistent: it is
@@ -96,5 +96,5 @@ func (p *Persistent) RegisterTitleProvider(ctx context.Context, t TitleProvider)
 	if err != nil {
 		return nil, err
 	}
-	return serveRPC(p, t.fn(), sub.C(), sub.Unsubscribe, p.currentConnGone), nil
+	return serveRPC(p, t.fn(), sub.C(), sub.Unsubscribe, p.currentConnGone, sub.Err), nil
 }

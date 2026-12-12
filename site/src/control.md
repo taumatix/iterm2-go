@@ -84,6 +84,10 @@ of its buffer, scrollback included:
 
 Both return plain text. For styles or the cell each character sits in, send the request yourself.
 
+## The main menu
+
+`conn.SelectMenuItem(ctx, "Shell/New Window")` chooses an item of iTerm2's main menu as if it were clicked, and `conn.MenuItemState(ctx, id)` says whether it is checked and enabled without choosing it. A disabled item is a `StatusError` with status `DISABLED`, and an unknown identifier one with `BAD_IDENTIFIER`.
+
 ## Saved arrangements
 
 `conn.Arrangements(ctx)` lists the names of iTerm2's saved window arrangements. `conn.SaveArrangement(ctx, name, windowID)` saves the open windows, or only `windowID`'s tabs when you give one, and `conn.RestoreArrangement(ctx, name, windowID)` opens one, as tabs of that window when you give one. An unknown name is a `StatusError` with status `ARRANGEMENT_NOT_FOUND`.

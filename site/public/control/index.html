@@ -60,7 +60,7 @@
   </aside>
   <article class="content">
     <h1>Windows, tabs and panes</h1>
-    <nav class="toc" aria-label="On this page"><a href="#list-what-is-open">List what is open</a><a href="#see-how-panes-are-arranged">See how panes are arranged</a><a href="#create-split-and-activate">Create, split and activate</a><a href="#type-into-a-session">Type into a session</a><a href="#close">Close</a><a href="#variables">Variables</a><a href="#session-notes">Session notes</a><a href="#screen-text">Screen text</a><a href="#saved-arrangements">Saved arrangements</a><a href="#profiles">Profiles</a><a href="#anything-else-in-the-api">Anything else in the API</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#list-what-is-open">List what is open</a><a href="#see-how-panes-are-arranged">See how panes are arranged</a><a href="#create-split-and-activate">Create, split and activate</a><a href="#type-into-a-session">Type into a session</a><a href="#close">Close</a><a href="#variables">Variables</a><a href="#session-notes">Session notes</a><a href="#screen-text">Screen text</a><a href="#the-main-menu">The main menu</a><a href="#saved-arrangements">Saved arrangements</a><a href="#profiles">Profiles</a><a href="#anything-else-in-the-api">Anything else in the API</a></nav>
     <p>The methods on this page exist on both <code>*iterm2.Conn</code> and
 <a href="/events/#stay-connected-across-restarts"><code>*iterm2.Persistent</code></a>. <code>conn</code> below is one from
 <code>iterm2.Connect</code>.</p>
@@ -215,6 +215,8 @@ if err != nil {
 fmt.Println(len(recent), &quot;lines&quot;)
 </code></pre>
 <p>Both return plain text. For styles or the cell each character sits in, send the request yourself.</p>
+<h2 id="the-main-menu">The main menu</h2>
+<p><code>conn.SelectMenuItem(ctx, &quot;Shell/New Window&quot;)</code> chooses an item of iTerm2's main menu as if it were clicked, and <code>conn.MenuItemState(ctx, id)</code> says whether it is checked and enabled without choosing it. A disabled item is a <code>StatusError</code> with status <code>DISABLED</code>, and an unknown identifier one with <code>BAD_IDENTIFIER</code>.</p>
 <h2 id="saved-arrangements">Saved arrangements</h2>
 <p><code>conn.Arrangements(ctx)</code> lists the names of iTerm2's saved window arrangements. <code>conn.SaveArrangement(ctx, name, windowID)</code> saves the open windows, or only <code>windowID</code>'s tabs when you give one, and <code>conn.RestoreArrangement(ctx, name, windowID)</code> opens one, as tabs of that window when you give one. An unknown name is a <code>StatusError</code> with status <code>ARRANGEMENT_NOT_FOUND</code>.</p>
 <h2 id="profiles">Profiles</h2>

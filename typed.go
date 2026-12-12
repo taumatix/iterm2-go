@@ -187,3 +187,14 @@ func (c *Conn) ListProfiles(ctx context.Context, guids []string, properties ...s
 func (p *Persistent) ListProfiles(ctx context.Context, guids []string, properties ...string) ([]Profile, error) {
 	return api{p}.ListProfiles(ctx, guids, properties...)
 }
+
+// SetProfileProperties changes properties of the stored profiles with these GUIDs. See
+// [Session.SetProfileProperties] for one session's copy only.
+func (c *Conn) SetProfileProperties(ctx context.Context, guids []string, values map[string]any) error {
+	return api{c}.SetProfileProperties(ctx, guids, values)
+}
+
+// SetProfileProperties is [Conn.SetProfileProperties] on whichever connection is current.
+func (p *Persistent) SetProfileProperties(ctx context.Context, guids []string, values map[string]any) error {
+	return api{p}.SetProfileProperties(ctx, guids, values)
+}

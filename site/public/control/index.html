@@ -219,8 +219,10 @@ fmt.Println(len(recent), &quot;lines&quot;)
 <p><code>conn.ListProfiles(ctx, guids, properties...)</code> returns iTerm2's profiles, limited to those GUIDs when you give
 any and to the properties you name. <code>session.ProfileProperties(ctx, keys...)</code> reads the profile a session is using,
 as the session holds it. A <code>Profile</code> maps each property name to the JSON iTerm2 sent, and has <code>GUID()</code> and <code>Name()</code>
-for the two you usually want. The names are in <code>SetProfilePropertyRequest</code> in <code>api.proto</code>. Changing a profile still
-goes through <code>Conn.Do</code>.</p>
+for the two you usually want. The names are in <code>SetProfilePropertyRequest</code> in <code>api.proto</code>. <code>session.SetProfileProperties(ctx, map[string]any{...})</code>
+changes this session's copy only, and <code>conn.SetProfileProperties(ctx, guids, values)</code> changes the stored profiles with
+those GUIDs. Values are encoded as JSON, so pass a Go string, number or bool as it is. An unknown GUID is a <code>StatusError</code> with
+status <code>BAD_GUID</code>.</p>
 <h2 id="anything-else-in-the-api">Anything else in the API</h2>
 <p><code>Conn.Do</code> sends any request in iTerm2's <code>api.proto</code> and returns the response. The Go types are in
 the <code>apipb</code> package. This prints what is on a session's screen the long way, with the styles and cells

@@ -224,6 +224,19 @@ func (c *Conn) Subscribe(ctx context.Context, req *apipb.NotificationRequest) (*
 		return nil, &APIError{Message: "KEYSTROKE_FILTER posts no notifications; send the request with Conn.Do"}
 	}
 
+	if req.GetSession() == SessionActive {
+		switch kind {
+		case apipb.NotificationType_NOTIFY_ON_KEYSTROKE, apipb.NotificationType_NOTIFY_ON_SCREEN_UPDATE,
+			apipb.NotificationType_NOTIFY_ON_PROMPT, apipb.NotificationType_NOTIFY_ON_CUSTOM_ESCAPE_SEQUENCE,
+			apipb.NotificationType_NOTIFY_ON_LOCATION_CHANGE:
+			// iTerm2 posts these with the real id of the session, and the subscription matches that
+			// against the session asked for, so "active" would be accepted and never delivered.
+			return nil, &APIError{Message: "Subscribe: a " + kind.String() +
+				" subscription cannot watch the \"active\" session, because notifications name the session by id; " +
+				"list the sessions and pass the id, or use SessionAll"}
+		}
+	}
+
 	s := &Subscription{
 		conn:    c,
 		kind:    kind,

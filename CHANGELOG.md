@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **`Subscribe` refuses `SessionActive` for the per-session notification types.** A keystroke, screen, prompt, custom-escape or location subscription for `"active"` was accepted and never delivered, since iTerm2 names the session by its id in each notification. It is now an error that says to pass an id or `SessionAll`. Types that ignore the session, and variable subscriptions, are unaffected.
 - **A running RPC handler is cancelled when iTerm2 goes away.** Its context used to stay live
   until `Unregister`, though nobody was left to take its answer. This covers functions, title
   providers and context-menu items, on a `Conn` and on a `Persistent`; a call that arrives on the

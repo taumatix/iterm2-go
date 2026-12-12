@@ -9,9 +9,10 @@ changes. For anything else, such as screen updates, build the request:
 ```go include=site_snippets_test.go#subscribe
 ```
 
-Give a real session id or `iterm2.SessionAll`. A subscription made with `iterm2.SessionActive`
-delivers nothing, because notifications carry real ids and the library matches them against what you
-asked for.
+Give a real session id or `iterm2.SessionAll`. After 0.10.0 a keystroke, screen, prompt, custom-escape or
+location subscription made with `iterm2.SessionActive` is refused with an error, because notifications
+carry real ids and the library matches them against what you asked for. In 0.10.0 and earlier it was
+accepted and delivered nothing.
 
 [The reference](/reference/#notification-types) lists every type and the field to read.
 

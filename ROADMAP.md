@@ -57,14 +57,6 @@ told. Trigger: `Persistent` reconnects and iTerm2 refuses the registration. Esta
 `persistent.go` and `rpc.go`: the `DurableSubscription` closes with `Err()`, but `RPCRegistration`
 exposes no error and `Reconnect` carries one for tools only (`ToolErr`).
 
-## 2d. `Subscribe` with `SessionActive` delivers nothing
-
-Symptom: the subscription is accepted and its channel stays empty. Trigger: a keystroke, screen,
-prompt, custom-escape or location subscription whose `Session` is `iterm2.SessionActive`.
-Established by reading `Subscription.matches`, which compares the notification's real session id
-with the string `"active"`. Whether iTerm2 accepts `"active"` here is for entry 1. Either resolve
-it or refuse it in `Subscribe`.
-
 ## 3. Split a pane relative to the tree
 
 v0.5.0 exposes the split tree read-only. `SplitPane` acts on one session (with `Before` and a

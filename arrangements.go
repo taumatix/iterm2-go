@@ -19,7 +19,8 @@ func (c api) Arrangements(ctx context.Context) ([]string, error) {
 }
 
 // SaveArrangement saves the open windows as a named arrangement. A windowID saves only that window's
-// tabs; "" saves every window. Saving under a name that exists replaces it.
+// tabs; "" saves every window. What iTerm2 does when the name is already taken is not documented
+// in api.proto and has not been checked.
 func (c api) SaveArrangement(ctx context.Context, name, windowID string) error {
 	if name == "" {
 		return errors.New("iterm2: an arrangement needs a name")

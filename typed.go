@@ -226,3 +226,23 @@ func (p *Persistent) SaveArrangement(ctx context.Context, name, windowID string)
 func (p *Persistent) RestoreArrangement(ctx context.Context, name, windowID string) error {
 	return api{p}.RestoreArrangement(ctx, name, windowID)
 }
+
+// SelectMenuItem chooses an item of iTerm2's main menu by the identifier iTerm2 gives it.
+func (c *Conn) SelectMenuItem(ctx context.Context, identifier string) error {
+	return api{c}.SelectMenuItem(ctx, identifier)
+}
+
+// MenuItemState reports whether a menu item is checked and enabled, without choosing it.
+func (c *Conn) MenuItemState(ctx context.Context, identifier string) (MenuItemState, error) {
+	return api{c}.MenuItemState(ctx, identifier)
+}
+
+// SelectMenuItem is [Conn.SelectMenuItem] on whichever connection is current.
+func (p *Persistent) SelectMenuItem(ctx context.Context, identifier string) error {
+	return api{p}.SelectMenuItem(ctx, identifier)
+}
+
+// MenuItemState is [Conn.MenuItemState] on whichever connection is current.
+func (p *Persistent) MenuItemState(ctx context.Context, identifier string) (MenuItemState, error) {
+	return api{p}.MenuItemState(ctx, identifier)
+}

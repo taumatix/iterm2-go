@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **`Session.ScreenText` and `Session.TrailingText`.** The text of the lines on a session's screen, and of its last n lines including scrollback. Before, this took a hand-built `GetBufferRequest` through `Conn.Do`, which stays for styles. Both methods are on `Session`, so they work on a `Conn` and a `Persistent`.
 - **`Session.Note` and `SetNote`.** Read and change the note iTerm2 shows with a session: its text, whether it is visible and whether it is collapsed. `SetNote` takes a `SessionNoteUpdate` whose nil fields are left as they are. Both methods are on `Session`, so they work on a `Conn` and a `Persistent` alike.
 - **`RPCRegistration.Done` and `Err`.** A function, title provider or menu item registered through a `Persistent` stopped answering, with nothing said, when iTerm2 refused to register it again after a restart (its name taken by then, say). `Done` closes when a registration will answer no more calls, and `Err` says why: the refusal, or nil after `Unregister`. `Persistent.RegisterRPC`, `RegisterTitleProvider` and `RegisterContextMenuItem` all return it.
 

@@ -61,8 +61,9 @@ the fake assumes.
 ## 4. Typed wrappers for the requests `Conn.Do` currently carries
 
 Reachable today but unergonomic: profiles (`ListProfilesRequest`, `GetProfileProperty`,
-`SetProfileProperty`), screen contents (`GetBufferRequest`), prompts, transactions, saved
-arrangements, the main menu, and server-originated RPC. (`RegisterToolRequest` became
+`SetProfileProperty`), prompts, transactions, saved arrangements, the main menu, and
+server-originated RPC. Screen text is typed (`Session.ScreenText`, `TrailingText`, against the fake
+only); styles and cell offsets are not. (`RegisterToolRequest` became
 `RegisterTool` in v0.6.0.)
 
 New methods go on `Conn` and `Persistent` but not on the `Client` interface: adding a method to an

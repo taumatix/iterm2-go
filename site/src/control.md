@@ -74,10 +74,21 @@ text := "deploy is waiting on CI"
 err := session.SetNote(ctx, iterm2.SessionNoteUpdate{Text: &text})
 ```
 
+## Screen text
+
+`ScreenText` returns the lines on a session's screen, and `TrailingText(ctx, n)` the last `n` lines
+of its buffer, scrollback included:
+
+```go include=site_snippets_test.go#screentext
+```
+
+Both return plain text. For styles or the cell each character sits in, send the request yourself.
+
 ## Anything else in the API
 
 `Conn.Do` sends any request in iTerm2's `api.proto` and returns the response. The Go types are in
-the `apipb` package. This prints what is on a session's screen, using
+the `apipb` package. This prints what is on a session's screen the long way, with the styles and cells
+`ScreenText` leaves out available, using
 `google.golang.org/protobuf/proto` and `github.com/taumatix/iterm2-go/apipb`:
 
 ```go include=site_snippets_test.go#screen

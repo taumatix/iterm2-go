@@ -162,6 +162,25 @@ func siteVariables(ctx context.Context, conn *iterm2.Conn, s *iterm2.Session) er
 	return nil
 }
 
+func siteScreenText(ctx context.Context, session *iterm2.Session) error {
+	// site:begin screentext
+	lines, err := session.ScreenText(ctx)
+	if err != nil {
+		return err
+	}
+	for _, line := range lines {
+		fmt.Println(line)
+	}
+	// The last 200 lines, scrollback included.
+	recent, err := session.TrailingText(ctx, 200)
+	if err != nil {
+		return err
+	}
+	fmt.Println(len(recent), "lines")
+	// site:end screentext
+	return nil
+}
+
 func siteScreen(ctx context.Context, conn *iterm2.Conn, sessionID string) error {
 	// site:begin screen
 	resp, err := conn.Do(ctx, &apipb.ClientOriginatedMessage{

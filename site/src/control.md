@@ -86,7 +86,7 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 ## The main menu
 
-`conn.SelectMenuItem(ctx, "Shell/New Window")` chooses an item of iTerm2's main menu as if it were clicked, and `conn.MenuItemState(ctx, id)` says whether it is checked and enabled without choosing it. A disabled item is a `StatusError` with status `DISABLED`, and an unknown identifier one with `BAD_IDENTIFIER`.
+`conn.SelectMenuItem(ctx, id)` chooses an item of iTerm2's main menu as if it were clicked, and `conn.MenuItemState(ctx, id)` says whether it is checked and enabled without choosing it. The identifier is the one iTerm2 gives the item; this package does not list them and none has been checked against a real iTerm2. A disabled item is a `StatusError` with status `DISABLED`, and an unknown identifier one with `BAD_IDENTIFIER`.
 
 ## Saved arrangements
 

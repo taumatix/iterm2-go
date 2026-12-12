@@ -216,7 +216,7 @@ fmt.Println(len(recent), &quot;lines&quot;)
 </code></pre>
 <p>Both return plain text. For styles or the cell each character sits in, send the request yourself.</p>
 <h2 id="the-main-menu">The main menu</h2>
-<p><code>conn.SelectMenuItem(ctx, &quot;Shell/New Window&quot;)</code> chooses an item of iTerm2's main menu as if it were clicked, and <code>conn.MenuItemState(ctx, id)</code> says whether it is checked and enabled without choosing it. A disabled item is a <code>StatusError</code> with status <code>DISABLED</code>, and an unknown identifier one with <code>BAD_IDENTIFIER</code>.</p>
+<p><code>conn.SelectMenuItem(ctx, id)</code> chooses an item of iTerm2's main menu as if it were clicked, and <code>conn.MenuItemState(ctx, id)</code> says whether it is checked and enabled without choosing it. The identifier is the one iTerm2 gives the item; this package does not list them and none has been checked against a real iTerm2. A disabled item is a <code>StatusError</code> with status <code>DISABLED</code>, and an unknown identifier one with <code>BAD_IDENTIFIER</code>.</p>
 <h2 id="saved-arrangements">Saved arrangements</h2>
 <p><code>conn.Arrangements(ctx)</code> lists the names of iTerm2's saved window arrangements. <code>conn.SaveArrangement(ctx, name, windowID)</code> saves the open windows, or only <code>windowID</code>'s tabs when you give one, and <code>conn.RestoreArrangement(ctx, name, windowID)</code> opens one, as tabs of that window when you give one. An unknown name is a <code>StatusError</code> with status <code>ARRANGEMENT_NOT_FOUND</code>.</p>
 <h2 id="profiles">Profiles</h2>

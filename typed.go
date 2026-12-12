@@ -227,7 +227,7 @@ func (p *Persistent) RestoreArrangement(ctx context.Context, name, windowID stri
 	return api{p}.RestoreArrangement(ctx, name, windowID)
 }
 
-// SelectMenuItem chooses an item of iTerm2's main menu by identifier, such as "Shell/New Window".
+// SelectMenuItem chooses an item of iTerm2's main menu by the identifier iTerm2 gives it.
 func (c *Conn) SelectMenuItem(ctx context.Context, identifier string) error {
 	return api{c}.SelectMenuItem(ctx, identifier)
 }

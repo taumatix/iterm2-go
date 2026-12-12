@@ -16,8 +16,8 @@ type MenuItemState struct {
 }
 
 // SelectMenuItem chooses a menu item of iTerm2's main menu, as if it were clicked. The identifier is the
-// item's own, such as "Shell/New Window"; the list is in iTerm2's scripting documentation. An item that is
-// disabled is a *StatusError with status DISABLED, and an unknown identifier one with BAD_IDENTIFIER.
+// one iTerm2 gives the item; this package does not list them, and none has been checked against a real
+// iTerm2 yet. An item that is disabled is a *StatusError with status DISABLED, and an unknown identifier one with BAD_IDENTIFIER.
 func (c api) SelectMenuItem(ctx context.Context, identifier string) error {
 	_, err := c.menuItem(ctx, "Conn.SelectMenuItem", identifier, false)
 	return err

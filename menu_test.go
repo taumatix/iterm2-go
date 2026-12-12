@@ -22,10 +22,10 @@ func TestSelectMenuItemInvokesIt(t *testing.T) {
 	rec := newRecorder(menuReply(apipb.MenuItemResponse_OK, false, true))
 	conn := connect(t, startFake(t, rec.option()))
 
-	require.NoError(t, conn.SelectMenuItem(testContext(t), "Shell/New Window"))
+	require.NoError(t, conn.SelectMenuItem(testContext(t), "item-a"))
 
 	req := rec.last(t).GetMenuItemRequest()
-	assert.Equal(t, "Shell/New Window", req.GetIdentifier())
+	assert.Equal(t, "item-a", req.GetIdentifier())
 	assert.False(t, req.GetQueryOnly(), "this one runs the item")
 }
 
@@ -33,13 +33,13 @@ func TestMenuItemStateOnlyAsksAndNeverInvokes(t *testing.T) {
 	rec := newRecorder(menuReply(apipb.MenuItemResponse_OK, true, false))
 	conn := connect(t, startFake(t, rec.option()))
 
-	got, err := conn.MenuItemState(testContext(t), "View/Show Tab Bar")
+	got, err := conn.MenuItemState(testContext(t), "item-b")
 	require.NoError(t, err)
 
 	assert.Equal(t, iterm2.MenuItemState{Checked: true, Enabled: false}, got)
 	req := rec.last(t).GetMenuItemRequest()
 	assert.True(t, req.GetQueryOnly())
-	assert.Equal(t, "View/Show Tab Bar", req.GetIdentifier())
+	assert.Equal(t, "item-b", req.GetIdentifier())
 }
 
 func TestSelectMenuItemReportsADisabledOrUnknownItem(t *testing.T) {

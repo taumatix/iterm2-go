@@ -192,7 +192,7 @@ messages are limited to 64 MiB.</p>
 <p><code>StatusError.Op</code> is the operation, for instance <code>SendText</code> or <code>CloseSessions &lt;id&gt;</code>. <code>Status</code> is the
 name from <code>api.proto</code>, such as <code>SESSION_NOT_FOUND</code>, and <code>Code</code> is its number. With <code>Conn.Do</code>, an
 <code>*APIError</code> is returned for you but the per-request status is not checked.</p>
-<p><code>ErrNotSupported</code> is exported, but no function in the current release returns it.</p>
+<p><code>errors.Is(err, ErrNotSupported)</code> is true for a <code>*StatusError</code> whose status is <code>UNRECOGNIZED_NAME</code>: a property request for a name the running iTerm2 does not know, such as a session note on a version that predates it. Before the release after 0.10.0 nothing returned it.</p>
 <h2 id="notification-types">Notification types</h2>
 <p>Pass the type, prefixed <code>apipb.NotificationType_</code>, to <code>Subscribe</code>, and read the matching getter on
 the <code>*apipb.Notification</code>.</p>

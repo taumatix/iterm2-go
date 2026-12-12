@@ -56,7 +56,7 @@ Match the values with `errors.Is` and the types with `errors.As`.
 name from `api.proto`, such as `SESSION_NOT_FOUND`, and `Code` is its number. With `Conn.Do`, an
 `*APIError` is returned for you but the per-request status is not checked.
 
-`ErrNotSupported` is exported, but no function in the current release returns it.
+`errors.Is(err, ErrNotSupported)` is true for a `*StatusError` whose status is `UNRECOGNIZED_NAME`: a property request for a name the running iTerm2 does not know, such as a session note on a version that predates it. Before the release after 0.10.0 nothing returned it.
 
 ## Notification types
 

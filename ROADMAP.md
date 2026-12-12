@@ -96,12 +96,6 @@ Since protocol 1.24, a floating pane is listed in `Tab.FloatingSessions`. Not es
 iTerm2 answers when `SplitPane` is given a floating session, and whether a layout subscription
 fires when a pane starts or stops floating. Both need entry 1's real run.
 
-## 7. `ErrNotSupported` is exported and never returned
-
-Symptom: `errors.Is(err, ErrNotSupported)` is always false. Established by searching the code: it is
-declared in `errors.go` and used nowhere. Return it where iTerm2 reports something unavailable, or
-mark it deprecated. Removing it would break callers that compile against it.
-
 ## Done
 
 - **v0.7.0**: `RegisterRPC` (generic role), durable on `Persistent`. Fixed unsubscribe requests

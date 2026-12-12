@@ -16,8 +16,10 @@ var ErrClosed = errors.New("iterm2: connection closed")
 // that has already been used — iTerm2 consumes each one exactly once.
 var ErrUnauthorized = errors.New("iterm2: unauthorized")
 
-// ErrNotSupported reports a request iTerm2 understood but declined as
-// unavailable, such as a notification type this iTerm2 version does not post.
+// ErrNotSupported reports a request this iTerm2 does not offer. A [StatusError] matches it with
+// [errors.Is] when iTerm2 answered UNRECOGNIZED_NAME, which a property request gets for a name the
+// running version does not know (a session note on an iTerm2 that predates it, say). The
+// StatusError stays in the chain, so errors.As still reaches it.
 var ErrNotSupported = errors.New("iterm2: not supported by this iTerm2")
 
 // APIError is iTerm2's report that a request could not be understood. It
@@ -43,6 +45,12 @@ type StatusError struct {
 
 func (e *StatusError) Error() string {
 	return fmt.Sprintf("iterm2: %s failed: %s", e.Op, e.Status)
+}
+
+// Is reports a match with [ErrNotSupported] for the statuses that mean this iTerm2 lacks what was
+// asked for.
+func (e *StatusError) Is(target error) bool {
+	return target == ErrNotSupported && e.Status == "UNRECOGNIZED_NAME"
 }
 
 // checkStatus turns a non-zero response status into a [StatusError].

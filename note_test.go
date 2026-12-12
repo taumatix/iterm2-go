@@ -123,3 +123,31 @@ func TestNoteRejectsAValueThatIsNotANote(t *testing.T) {
 
 	assert.Error(t, err)
 }
+
+// A property name this iTerm2 does not know is an iTerm2 too old for the request, which is what
+// ErrNotSupported says. Until now nothing returned it.
+func TestNoteOnAnITerm2WithoutThePropertyIsNotSupported(t *testing.T) {
+	n := &noteServer{
+		getResp: &apipb.GetPropertyResponse{Status: apipb.GetPropertyResponse_UNRECOGNIZED_NAME.Enum()},
+		setResp: &apipb.SetPropertyResponse{Status: apipb.SetPropertyResponse_UNRECOGNIZED_NAME.Enum()},
+	}
+	s := noteSession(t, n)
+
+	_, getErr := s.Note(testContext(t))
+	setErr := s.SetNote(testContext(t), iterm2.SessionNoteUpdate{})
+
+	for name, err := range map[string]error{"Note": getErr, "SetNote": setErr} {
+		assert.ErrorIs(t, err, iterm2.ErrNotSupported, name)
+		var se *iterm2.StatusError
+		assert.True(t, errors.As(err, &se), "%s still carries its status", name)
+	}
+}
+
+func TestOtherStatusFailuresAreNotNotSupported(t *testing.T) {
+	n := &noteServer{getResp: &apipb.GetPropertyResponse{Status: apipb.GetPropertyResponse_INVALID_TARGET.Enum()}}
+	s := noteSession(t, n)
+
+	_, err := s.Note(testContext(t))
+
+	assert.NotErrorIs(t, err, iterm2.ErrNotSupported)
+}

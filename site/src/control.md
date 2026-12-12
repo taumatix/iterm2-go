@@ -63,6 +63,17 @@ Other scopes are `ScopeTab`, `ScopeWindow` and `ScopeApp`; the last needs no ide
 `SetVariables` takes JSON values, so a string needs its quotes, and `SetStringVariable` adds them
 for you. `iterm2.AllVariables` (`"*"`) asks for every variable as one JSON object.
 
+## Session notes
+
+`session.Note(ctx)` returns the note iTerm2 shows with a session: `Text`, `Visible` and `Collapsed`.
+`session.SetNote(ctx, update)` changes it. A `SessionNoteUpdate` has a pointer for each field, and
+a field left nil keeps its current value:
+
+```go
+text := "deploy is waiting on CI"
+err := session.SetNote(ctx, iterm2.SessionNoteUpdate{Text: &text})
+```
+
 ## Anything else in the API
 
 `Conn.Do` sends any request in iTerm2's `api.proto` and returns the response. The Go types are in

@@ -69,11 +69,9 @@ New methods go on `Conn` and `Persistent` but not on the `Client` interface: add
 exported interface breaks anyone who implements it. Whether `Client` should grow at a major
 version, or be complemented by smaller interfaces, is open.
 
-Session notes joined that list with upstream `5ed491d` (2026-09-26): a `"session_note"` session
-property, `{ "text": string, "visible": boolean, "collapsed": boolean }`, read through
-`GetPropertyRequest` and written through `SetPropertyRequest`, which accepts a partial object.
-Nothing in the proto changed shape, so it is reachable via `Conn.Do` today; a typed
-`Session.Note()` / `Session.SetNote()` pair is the wrapper.
+Session notes are typed (`Session.Note`, `SetNote`), against the fake only: whether a real iTerm2
+accepts a partial object for `"session_note"`, as `api.proto` says, is for entry 1's real run. Other
+session properties go through the same two requests and could take the same shape.
 
 Worth doing one at a time, each with its own tests, rather than as a sweep. Server-originated RPC
 is typed for the generic role (v0.7.0), session titles (`RegisterTitleProvider`, v0.8.0) and

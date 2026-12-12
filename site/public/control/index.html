@@ -60,7 +60,7 @@
   </aside>
   <article class="content">
     <h1>Windows, tabs and panes</h1>
-    <nav class="toc" aria-label="On this page"><a href="#list-what-is-open">List what is open</a><a href="#see-how-panes-are-arranged">See how panes are arranged</a><a href="#create-split-and-activate">Create, split and activate</a><a href="#type-into-a-session">Type into a session</a><a href="#close">Close</a><a href="#variables">Variables</a><a href="#anything-else-in-the-api">Anything else in the API</a></nav>
+    <nav class="toc" aria-label="On this page"><a href="#list-what-is-open">List what is open</a><a href="#see-how-panes-are-arranged">See how panes are arranged</a><a href="#create-split-and-activate">Create, split and activate</a><a href="#type-into-a-session">Type into a session</a><a href="#close">Close</a><a href="#variables">Variables</a><a href="#session-notes">Session notes</a><a href="#anything-else-in-the-api">Anything else in the API</a></nav>
     <p>The methods on this page exist on both <code>*iterm2.Conn</code> and
 <a href="/events/#stay-connected-across-restarts"><code>*iterm2.Persistent</code></a>. <code>conn</code> below is one from
 <code>iterm2.Connect</code>.</p>
@@ -190,6 +190,13 @@ for name, raw := range vars {
 <p>Other scopes are <code>ScopeTab</code>, <code>ScopeWindow</code> and <code>ScopeApp</code>; the last needs no identifier.
 <code>SetVariables</code> takes JSON values, so a string needs its quotes, and <code>SetStringVariable</code> adds them
 for you. <code>iterm2.AllVariables</code> (<code>&quot;*&quot;</code>) asks for every variable as one JSON object.</p>
+<h2 id="session-notes">Session notes</h2>
+<p><code>session.Note(ctx)</code> returns the note iTerm2 shows with a session: <code>Text</code>, <code>Visible</code> and <code>Collapsed</code>.
+<code>session.SetNote(ctx, update)</code> changes it. A <code>SessionNoteUpdate</code> has a pointer for each field, and
+a field left nil keeps its current value:</p>
+<pre><code class="language-go">text := &quot;deploy is waiting on CI&quot;
+err := session.SetNote(ctx, iterm2.SessionNoteUpdate{Text: &amp;text})
+</code></pre>
 <h2 id="anything-else-in-the-api">Anything else in the API</h2>
 <p><code>Conn.Do</code> sends any request in iTerm2's <code>api.proto</code> and returns the response. The Go types are in
 the <code>apipb</code> package. This prints what is on a session's screen, using

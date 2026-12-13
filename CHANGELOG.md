@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **`Session.Screenshot`.** A PNG of the session's current screen. A failure iTerm2 reports is a `*StatusError`; an OK answer with no image is an `*APIError`. Before, it took a hand-built `ScreenshotRequest` through `Conn.Do`.
 - **`Conn.BroadcastDomains` and `SetBroadcastDomains`.** Read the groups of sessions that receive each other's input, and set them. Overlapping domains, sessions in different windows and unknown sessions are `*StatusError`s. `api.proto` does not say whether setting replaces or adds, so the list is sent as given. Both are also on `Persistent`; neither is on `Client`.
 - **`Conn.InvokeFunction`.** Calls an iTerm2 function, in a session, tab, window or app scope or on a method receiver, and returns its JSON result. An error from iTerm2 is an `*InvocationError` with its status and reason. A timeout of zero lets iTerm2 choose. Also on `Persistent`; not on `Client`. `api.proto` does not define the invocation syntax, so nothing here checks it.
 - **`Conn.ReorderTabs`, `ColorPresets` and `ColorPreset`.** Set the order of tabs in windows, list iTerm2's colour presets, and read one preset's colours. A duplicate tab, an unknown window or an unknown tab, and a missing preset, are `*StatusError`s. All three are also on `Persistent`; none is on `Client`.

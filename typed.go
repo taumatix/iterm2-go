@@ -366,3 +366,43 @@ func (p *Persistent) DefaultProfile(ctx context.Context) (string, error) {
 func (p *Persistent) SetDefaultProfile(ctx context.Context, guid string) error {
 	return api{p}.SetDefaultProfile(ctx, guid)
 }
+
+// TmuxConnections lists iTerm2's tmux integration connections.
+func (c *Conn) TmuxConnections(ctx context.Context) ([]TmuxConnection, error) {
+	return api{c}.TmuxConnections(ctx)
+}
+
+// TmuxCommand sends a tmux command over a connection and returns its output.
+func (c *Conn) TmuxCommand(ctx context.Context, connectionID, command string) (string, error) {
+	return api{c}.TmuxCommand(ctx, connectionID, command)
+}
+
+// SetTmuxWindowVisible shows or hides a tmux window.
+func (c *Conn) SetTmuxWindowVisible(ctx context.Context, connectionID, windowID string, visible bool) error {
+	return api{c}.SetTmuxWindowVisible(ctx, connectionID, windowID, visible)
+}
+
+// CreateTmuxWindow creates a tmux window and returns the id of its tab.
+func (c *Conn) CreateTmuxWindow(ctx context.Context, connectionID, affinity string) (string, error) {
+	return api{c}.CreateTmuxWindow(ctx, connectionID, affinity)
+}
+
+// TmuxConnections is [Conn.TmuxConnections] on whichever connection is current.
+func (p *Persistent) TmuxConnections(ctx context.Context) ([]TmuxConnection, error) {
+	return api{p}.TmuxConnections(ctx)
+}
+
+// TmuxCommand is [Conn.TmuxCommand] on whichever connection is current.
+func (p *Persistent) TmuxCommand(ctx context.Context, connectionID, command string) (string, error) {
+	return api{p}.TmuxCommand(ctx, connectionID, command)
+}
+
+// SetTmuxWindowVisible is [Conn.SetTmuxWindowVisible] on whichever connection is current.
+func (p *Persistent) SetTmuxWindowVisible(ctx context.Context, connectionID, windowID string, visible bool) error {
+	return api{p}.SetTmuxWindowVisible(ctx, connectionID, windowID, visible)
+}
+
+// CreateTmuxWindow is [Conn.CreateTmuxWindow] on whichever connection is current.
+func (p *Persistent) CreateTmuxWindow(ctx context.Context, connectionID, affinity string) (string, error) {
+	return api{p}.CreateTmuxWindow(ctx, connectionID, affinity)
+}

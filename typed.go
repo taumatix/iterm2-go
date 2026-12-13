@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"time"
+
+	"github.com/taumatix/iterm2-go/apipb"
 )
 
 // The typed requests, written once over [api] and offered by both *Conn and
@@ -405,4 +407,14 @@ func (p *Persistent) SetTmuxWindowVisible(ctx context.Context, connectionID, win
 // CreateTmuxWindow is [Conn.CreateTmuxWindow] on whichever connection is current.
 func (p *Persistent) CreateTmuxWindow(ctx context.Context, connectionID, affinity string) (string, error) {
 	return api{p}.CreateTmuxWindow(ctx, connectionID, affinity)
+}
+
+// FocusState returns notifications that together describe which application, window, tab and session have focus.
+func (c *Conn) FocusState(ctx context.Context) ([]*apipb.FocusChangedNotification, error) {
+	return api{c}.FocusState(ctx)
+}
+
+// FocusState is [Conn.FocusState] on whichever connection is current.
+func (p *Persistent) FocusState(ctx context.Context) ([]*apipb.FocusChangedNotification, error) {
+	return api{p}.FocusState(ctx)
 }

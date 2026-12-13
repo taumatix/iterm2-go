@@ -3,6 +3,7 @@ package iterm2
 import (
 	"context"
 	"encoding/json"
+	"time"
 )
 
 // The typed requests, written once over [api] and offered by both *Conn and
@@ -296,4 +297,14 @@ func (p *Persistent) ColorPresets(ctx context.Context) ([]string, error) {
 // ColorPreset is [Conn.ColorPreset] on whichever connection is current.
 func (p *Persistent) ColorPreset(ctx context.Context, name string) ([]ColorSetting, error) {
 	return api{p}.ColorPreset(ctx, name)
+}
+
+// InvokeFunction calls an iTerm2 function in ctx's scope and returns its JSON result. See [InvokeContext].
+func (c *Conn) InvokeFunction(ctx context.Context, in InvokeContext, invocation string, timeout time.Duration) (json.RawMessage, error) {
+	return api{c}.InvokeFunction(ctx, in, invocation, timeout)
+}
+
+// InvokeFunction is [Conn.InvokeFunction] on whichever connection is current.
+func (p *Persistent) InvokeFunction(ctx context.Context, in InvokeContext, invocation string, timeout time.Duration) (json.RawMessage, error) {
+	return api{p}.InvokeFunction(ctx, in, invocation, timeout)
 }

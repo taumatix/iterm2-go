@@ -160,8 +160,8 @@ reg, err := conn.RegisterTitleProvider(ctx, iterm2.TitleProvider{
 `Defaults` to variables such as `session.path` to act on the session the menu was opened on.
 
 `RegisterStatusBarComponent` registers a status-bar component with its descriptions, an exemplar, an update cadence, an
-identifier and its knobs (`StatusBarKnob`: a check box, a text field, a positive number or a colour). Its icons and HTML
-output are not typed yet.
+identifier, its knobs (`StatusBarKnob`: a check box, a text field, a positive number or a colour), its icons and an HTML
+format.
 
 ### Watching for changes
 

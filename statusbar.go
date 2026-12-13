@@ -77,13 +77,22 @@ func (k StatusBarKnob) proto() (*apipb.RPCRegistrationRequest_StatusBarComponent
 	return out, nil
 }
 
+// StatusBarIcon is an image iTerm2 can show with a [StatusBarComponent]. api.proto gives its data as bytes and a
+// scale and does not say which image formats iTerm2 reads; this package does not check them.
+type StatusBarIcon struct {
+	// Data is the image. Required.
+	Data []byte
+	// Scale is the scale factor the image is drawn for, such as 2 for a Retina display. Must be positive.
+	Scale float32
+}
+
 // StatusBarComponent is an [RPC] registered in iTerm2's status-bar role, so iTerm2 calls it to draw a component
 // of its status bar. api.proto does not say how the descriptions are used or what the Handler must return;
 // Exemplar is a string, which suggests the result is text. None of this has been run against a real iTerm2.
 //
 // Defaults is how a component follows the session: map an argument to a variable such as "session.path", and
-// iTerm2 calls the component again when that variable changes. Knobs (the settings iTerm2 draws for a
-// component, see [StatusBarKnob]), icons and HTML output are not typed yet.
+// iTerm2 calls the component again when that variable changes. Knobs are the settings iTerm2 draws
+// for a component, see [StatusBarKnob].
 type StatusBarComponent struct {
 	RPC
 
@@ -103,6 +112,13 @@ type StatusBarComponent struct {
 
 	// Knobs are the settings iTerm2 draws for the component. Optional.
 	Knobs []StatusBarKnob
+
+	// Icons are images for the component. Optional.
+	Icons []StatusBarIcon
+
+	// HTML sends the format as HTML instead of plain text, which is iTerm2's default and what is sent when this
+	// is false. api.proto does not say which HTML iTerm2 draws.
+	HTML bool
 
 	// Identifier must be unique among status-bar components; api.proto asks for a reverse-DNS name, such as
 	// com.example.git-branch.
@@ -141,6 +157,18 @@ func (s StatusBarComponent) request() (*apipb.NotificationRequest, error) {
 			return nil, err
 		}
 		attrs.Knobs = append(attrs.Knobs, k)
+	}
+	for i, icon := range s.Icons {
+		if len(icon.Data) == 0 || !(icon.Scale > 0) {
+			return nil, &APIError{Message: fmt.Sprintf("RegisterStatusBarComponent: icon %d needs Data and a positive Scale", i)}
+		}
+		attrs.Icons = append(attrs.Icons, &apipb.RPCRegistrationRequest_StatusBarComponentAttributes_Icon{
+			Data:  icon.Data,
+			Scale: proto.Float32(icon.Scale),
+		})
+	}
+	if s.HTML {
+		attrs.Format = apipb.RPCRegistrationRequest_StatusBarComponentAttributes_HTML.Enum()
 	}
 	reg := req.GetRpcRegistrationRequest()
 	reg.Role = apipb.RPCRegistrationRequest_STATUS_BAR_COMPONENT.Enum()

@@ -27,7 +27,7 @@ library into your program brings the GPL's obligations with it.
 ## What it does not do
 
 - It controls iTerm2 only, and the default way of authorising a connection needs macOS.
-- Status-bar components are typed without their knobs, icons and HTML output.
+- Status-bar components are typed without their icons and HTML output.
 - It does not have the floating-pane and context-submenu fields that newer iTerm2 releases added to
   the protocol.
 

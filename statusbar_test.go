@@ -124,3 +124,50 @@ func TestAPersistentStatusBarComponentIsRegisteredAgainOnReconnect(t *testing.T)
 	require.Len(t, got, 2, "registered again on the new connection")
 	assert.Equal(t, apipb.RPCRegistrationRequest_STATUS_BAR_COMPONENT, got[1].GetRole())
 }
+
+func TestStatusBarKnobsAreSentWithTheirTypeAndDefault(t *testing.T) {
+	host := newRPCHost()
+	conn := connect(t, startFake(t, host.option()))
+	c := gitBranch
+	c.Knobs = []iterm2.StatusBarKnob{
+		{Name: "Show remote", Key: "remote", Type: iterm2.KnobCheckbox, Default: true},
+		{Name: "Prefix", Key: "prefix", Type: iterm2.KnobString, Placeholder: "git:", Default: "br "},
+		{Name: "Width", Key: "width", Type: iterm2.KnobPositiveFloat, Default: 12.5},
+		{Name: "Colour", Key: "colour", Type: iterm2.KnobColor},
+	}
+
+	reg, err := conn.RegisterStatusBarComponent(testContext(t), c)
+	require.NoError(t, err)
+	defer reg.Unregister(testContext(t))
+
+	knobs := host.registered()[0].GetStatusBarComponentAttributes().GetKnobs()
+	require.Len(t, knobs, 4)
+	assert.Equal(t, apipb.RPCRegistrationRequest_StatusBarComponentAttributes_Knob_Checkbox, knobs[0].GetType())
+	assert.Equal(t, "remote", knobs[0].GetKey())
+	assert.Equal(t, "Show remote", knobs[0].GetName())
+	assert.Equal(t, "true", knobs[0].GetJsonDefaultValue())
+	assert.Equal(t, apipb.RPCRegistrationRequest_StatusBarComponentAttributes_Knob_String, knobs[1].GetType())
+	assert.Equal(t, "git:", knobs[1].GetPlaceholder())
+	assert.Equal(t, `"br "`, knobs[1].GetJsonDefaultValue())
+	assert.Equal(t, apipb.RPCRegistrationRequest_StatusBarComponentAttributes_Knob_PositiveFloatingPoint, knobs[2].GetType())
+	assert.Equal(t, "12.5", knobs[2].GetJsonDefaultValue())
+	assert.Equal(t, apipb.RPCRegistrationRequest_StatusBarComponentAttributes_Knob_Color, knobs[3].GetType())
+	assert.Nil(t, knobs[3].JsonDefaultValue, "no default given: none sent")
+}
+
+func TestStatusBarKnobsNeedAKeyAndAKnownType(t *testing.T) {
+	host := newRPCHost()
+	conn := connect(t, startFake(t, host.option()))
+	for _, knob := range []iterm2.StatusBarKnob{
+		{Name: "x", Type: iterm2.KnobCheckbox},
+		{Name: "x", Key: "k"},
+		{Name: "x", Key: "k", Type: iterm2.KnobType(99)},
+		{Name: "x", Key: "k", Type: iterm2.KnobString, Default: make(chan int)},
+	} {
+		c := gitBranch
+		c.Knobs = []iterm2.StatusBarKnob{knob}
+		_, err := conn.RegisterStatusBarComponent(testContext(t), c)
+		assert.Error(t, err, "%+v", knob)
+	}
+	assert.Empty(t, host.registered(), "nothing was sent")
+}

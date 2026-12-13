@@ -159,8 +159,9 @@ reg, err := conn.RegisterTitleProvider(ctx, iterm2.TitleProvider{
 `RegisterContextMenuItem` adds one to a session's context menu, labelled `DisplayName`; map
 `Defaults` to variables such as `session.path` to act on the session the menu was opened on.
 
-`RegisterStatusBarComponent` registers a status-bar component with its descriptions, an exemplar, an update cadence and
-an identifier. Its knobs, icons and HTML output are not typed yet.
+`RegisterStatusBarComponent` registers a status-bar component with its descriptions, an exemplar, an update cadence, an
+identifier and its knobs (`StatusBarKnob`: a check box, a text field, a positive number or a colour). Its icons and HTML
+output are not typed yet.
 
 ### Watching for changes
 

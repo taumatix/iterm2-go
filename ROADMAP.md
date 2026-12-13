@@ -79,9 +79,9 @@ session properties go through the same two requests and could take the same shap
 Worth doing one at a time, each with its own tests, rather than as a sweep. Server-originated RPC
 is typed for the generic role (v0.7.0), session titles (`RegisterTitleProvider`, v0.8.0) and
 context-menu items (`RegisterContextMenuItem`, v0.9.0). `STATUS_BAR_COMPONENT` is typed in part
-(`RegisterStatusBarComponent`, against the fake only): descriptions, exemplar, update cadence and identifier. What is
-left is knobs (a settings UI iTerm2 draws from their types), icons and a plain-text or HTML format: knobs next, icons
-and HTML last. `UpdateCadence` is sent as seconds, a unit `api.proto` does not name.
+(`RegisterStatusBarComponent`, against the fake only): descriptions, exemplar, update cadence, identifier and knobs. What
+is left is icons and a plain-text or HTML format. How a knob's chosen value reaches the handler is not in `api.proto`;
+that, and whether the handler's arguments carry it, is for entry 1's real run. `UpdateCadence` is sent as seconds, a unit `api.proto` does not name.
 Whether iTerm2 really matches a call on name plus argument names, and calls with every default
 filled, is for entry 1's real run.
 

@@ -33,7 +33,7 @@ ITERM2_LIVE=1 go test -run TestLive -v ./...
   restart, it stops answering. After 0.10.0 the registration's `Done` closes and `Err` says why; before,
   there was no error to read.
 - No typed methods for screen styles. Use [`Conn.Do`](/control/#anything-else-in-the-api).
-- Status-bar components have no typed knobs, icons or HTML output.
+- Status-bar components have no typed icons or HTML output, and `api.proto` does not say how a knob's value reaches the handler.
 - `SplitPane` works on one session; it cannot split a whole column of the split tree.
 
 ## Floating panes before v0.10.0

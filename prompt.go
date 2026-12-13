@@ -67,3 +67,26 @@ func (s *Session) Prompt(ctx context.Context, promptID string) (Prompt, error) {
 	}
 	return p, nil
 }
+
+// PromptIDs lists the ids of this session's prompts, oldest first, which [Session.Prompt] takes to describe one.
+// first and last bound the list by prompt id; "" starts at the oldest and ends at the newest, as api.proto says.
+func (s *Session) PromptIDs(ctx context.Context, first, last string) ([]string, error) {
+	req := &apipb.ListPromptsRequest{Session: proto.String(s.ID)}
+	if first != "" {
+		req.FirstUniqueId = proto.String(first)
+	}
+	if last != "" {
+		req.LastUniqueId = proto.String(last)
+	}
+	resp, err := s.conn.Do(ctx, &apipb.ClientOriginatedMessage{
+		Submessage: &apipb.ClientOriginatedMessage_ListPromptsRequest{ListPromptsRequest: req},
+	})
+	if err != nil {
+		return nil, err
+	}
+	body := resp.GetListPromptsResponse()
+	if err := checkStatus("Session.PromptIDs", body.GetStatus()); err != nil {
+		return nil, err
+	}
+	return body.GetUniquePromptId(), nil
+}

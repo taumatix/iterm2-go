@@ -90,7 +90,7 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 ## Shell prompts
 
-`session.Prompt(ctx, "")` describes the session's last shell prompt: its command, working directory, whether the command is `PromptEditing`, `PromptRunning` or `PromptFinished`, the exit status once it has finished, and iTerm2's id for the prompt, which `session.Prompt(ctx, id)` takes to ask for that prompt later. The cell ranges of the prompt, command and output are on `Prompt.Raw`. `api.proto` says iTerm2 gives this "if possible"; when it cannot, the error is a `StatusError` with status `PROMPT_UNAVAILABLE`.
+`session.Prompt(ctx, "")` describes the session's last shell prompt: its command, working directory, whether the command is `PromptEditing`, `PromptRunning` or `PromptFinished`, the exit status once it has finished, and iTerm2's id for the prompt, which `session.Prompt(ctx, id)` takes to ask for that prompt later. `session.PromptIDs(ctx, first, last)` lists a session's prompt ids, oldest first; empty `first` and `last` mean from the oldest to the newest. The cell ranges of the prompt, command and output are on `Prompt.Raw`. `api.proto` says iTerm2 gives this "if possible"; when it cannot, the error is a `StatusError` with status `PROMPT_UNAVAILABLE`.
 
 ## Transactions
 

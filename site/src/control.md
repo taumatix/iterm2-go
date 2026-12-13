@@ -92,6 +92,10 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 `conn.InvokeFunction(ctx, iterm2.InSession(id), invocation, timeout)` calls an iTerm2 function in a session, tab, window or the app (`InSession`, `InTab`, `InWindow`, `InApp`, or `OnMethod` for a method receiver) and returns its result as the JSON iTerm2 sent. A zero timeout lets iTerm2 choose. An error from iTerm2, a timeout among them, is an `*InvocationError` with iTerm2's status name and its reason text. `api.proto` does not define the invocation syntax beyond listing some methods, and none has been run against a real iTerm2.
 
+## tmux integration
+
+`conn.TmuxConnections(ctx)` lists iTerm2's tmux integration connections and the session that owns each. `conn.TmuxCommand(ctx, connectionID, command)` sends a tmux command and returns its output; `api.proto` says no output means an error occurred, and that comes back as an `APIError`. `conn.SetTmuxWindowVisible(ctx, connectionID, windowID, visible)` shows or hides a window, and `conn.CreateTmuxWindow(ctx, connectionID, affinity)` creates one and returns the id of its tab; `affinity` is the proto's own field, which it does not explain. An unknown connection or window is a `StatusError` with status `INVALID_CONNECTION_ID` or `INVALID_WINDOW_ID`.
+
 ## Preferences
 
 `conn.Preference(ctx, key)` reads one of iTerm2's global preferences as JSON, and says whether a value is assigned; `conn.SetPreference(ctx, key, value)` sets one, encoding `value` as JSON. A value iTerm2 rejects is a `StatusError` with status `BAD_JSON` or `INVALID_VALUE`. `conn.DefaultProfile(ctx)` and `conn.SetDefaultProfile(ctx, guid)` read and change the default profile; an unknown GUID is `BAD_GUID`. The keys are iTerm2's own and this package does not list them.

@@ -60,8 +60,8 @@ the fake assumes.
 
 ## 4. Typed wrappers for the requests `Conn.Do` currently carries
 
-Reachable today but unergonomic: prompts, and
-server-originated RPC. Transactions are typed (`Transaction`, against the fake only); main menu items are typed (`SelectMenuItem`, `MenuItemState`, against the fake only); saved
+Reachable today but unergonomic: server-originated RPC (status-bar components, below). Prompts are typed
+(`Session.Prompt`, against the fake only); transactions are typed (`Transaction`, against the fake only); main menu items are typed (`SelectMenuItem`, `MenuItemState`, against the fake only); saved
 arrangements are typed (`Arrangements`, `SaveArrangement`, `RestoreArrangement`, against the
 fake only); profiles are typed (`ListProfiles`, `Session.ProfileProperties`, `SetProfileProperties` on a
 session and by GUID, against the fake only); screen text is typed (`Session.ScreenText`, `TrailingText`, against the fake

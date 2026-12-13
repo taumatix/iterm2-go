@@ -86,7 +86,7 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 ## Restarting a session and injecting output
 
-`session.Restart(ctx, onlyIfExited)` restarts a session's command; with `onlyIfExited` a command that is still running is left alone and the call returns a `StatusError` with status `SESSION_NOT_RESTARTABLE`, which tmux integration sessions return too. `conn.Inject(ctx, data, ids...)` and `session.Inject(ctx, data)` write bytes into terminals as though the running program had produced them, in the proto's words; `SendText` is the call for text typed as the user. A session iTerm2 cannot find is named in the error and the others still get the data.
+`session.Restart(ctx, onlyIfExited)` restarts a session's command; with `onlyIfExited` a command that is still running is left alone and the call returns a `StatusError` with status `SESSION_NOT_RESTARTABLE`, which tmux integration sessions return too. `conn.Inject(ctx, data, ids...)` and `session.Inject(ctx, data)` write bytes into terminals as though the running program had produced them, in the proto's words; `SendText` is the call for text typed as the user. A session iTerm2 cannot find is named in the error; `api.proto` does not say whether the others were written to.
 
 ## Shell prompts
 

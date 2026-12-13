@@ -27,7 +27,8 @@ func (s *Session) Restart(ctx context.Context, onlyIfExited bool) error {
 }
 
 // Inject writes data into the sessions' terminals as though the running program had produced it, which is how
-// api.proto puts it. To send text as the user's typing, use SendText. A session id that iTerm2 cannot find is a *StatusError with status SESSION_NOT_FOUND, named in the error; the others still got the data.
+// api.proto puts it. To send text as the user's typing, use SendText. A session id that iTerm2 cannot find is a *StatusError with status SESSION_NOT_FOUND, named in the error. api.proto gives one status per
+// session id and does not say whether the other sessions were written to when one is missing.
 func (c api) Inject(ctx context.Context, data []byte, sessionIDs ...string) error {
 	if len(sessionIDs) == 0 {
 		return errors.New("iterm2: Inject needs at least one session id")

@@ -269,3 +269,31 @@ func (c *Conn) Inject(ctx context.Context, data []byte, sessionIDs ...string) er
 func (p *Persistent) Inject(ctx context.Context, data []byte, sessionIDs ...string) error {
 	return api{p}.Inject(ctx, data, sessionIDs...)
 }
+
+// ReorderTabs sets the order of tabs in windows. See [TabOrder].
+func (c *Conn) ReorderTabs(ctx context.Context, orders ...TabOrder) error {
+	return api{c}.ReorderTabs(ctx, orders...)
+}
+
+// ReorderTabs is [Conn.ReorderTabs] on whichever connection is current.
+func (p *Persistent) ReorderTabs(ctx context.Context, orders ...TabOrder) error {
+	return api{p}.ReorderTabs(ctx, orders...)
+}
+
+// ColorPresets lists the names of iTerm2's colour presets.
+func (c *Conn) ColorPresets(ctx context.Context) ([]string, error) { return api{c}.ColorPresets(ctx) }
+
+// ColorPreset returns the colours of the named colour preset.
+func (c *Conn) ColorPreset(ctx context.Context, name string) ([]ColorSetting, error) {
+	return api{c}.ColorPreset(ctx, name)
+}
+
+// ColorPresets is [Conn.ColorPresets] on whichever connection is current.
+func (p *Persistent) ColorPresets(ctx context.Context) ([]string, error) {
+	return api{p}.ColorPresets(ctx)
+}
+
+// ColorPreset is [Conn.ColorPreset] on whichever connection is current.
+func (p *Persistent) ColorPreset(ctx context.Context, name string) ([]ColorSetting, error) {
+	return api{p}.ColorPreset(ctx, name)
+}

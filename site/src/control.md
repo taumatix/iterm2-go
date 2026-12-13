@@ -84,6 +84,10 @@ of its buffer, scrollback included:
 
 Both return plain text. For styles or the cell each character sits in, send the request yourself.
 
+## Tab order and colour presets
+
+`conn.ReorderTabs(ctx, iterm2.TabOrder{WindowID: id, TabIDs: ids})` sets the order of tabs in one or more windows. A duplicate tab id is a `StatusError` with status `INVALID_ASSIGNMENT`, an unknown window `INVALID_WINDOW_ID` and an unknown tab `INVALID_TAB_ID`; `api.proto` does not say what happens to tabs left out of the list or whether a tab listed under another window moves there. `conn.ColorPresets(ctx)` lists the names of iTerm2's colour presets and `conn.ColorPreset(ctx, name)` returns a preset's `ColorSetting`s: a key, red, green, blue and alpha components and a colour space, as iTerm2 reports them.
+
 ## Restarting a session and injecting output
 
 `session.Restart(ctx, onlyIfExited)` restarts a session's command; with `onlyIfExited` a command that is still running is left alone and the call returns a `StatusError` with status `SESSION_NOT_RESTARTABLE`, which tmux integration sessions return too. `conn.Inject(ctx, data, ids...)` and `session.Inject(ctx, data)` write bytes into terminals as though the running program had produced them, in the proto's words; `SendText` is the call for text typed as the user. A session iTerm2 cannot find is named in the error; `api.proto` does not say whether the others were written to.

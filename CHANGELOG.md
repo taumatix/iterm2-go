@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **`Session.OpenStatusBarPopover`.** Opens a popover from a status-bar component with some HTML and a size in points. `INVALID_IDENTIFIER` and the other refusals are `*StatusError`s; a missing identifier, empty HTML or a non-positive size is refused before anything is sent. Before, it took a hand-built `StatusBarComponentRequest` through `Conn.Do`.
 - **`Conn.TmuxConnections`, `TmuxCommand`, `SetTmuxWindowVisible` and `CreateTmuxWindow`.** List iTerm2's tmux integration connections, send a tmux command and read its output, show or hide a tmux window, and create one. A command with no output is an `*APIError`, as `api.proto` says it is an error; unknown connections and windows are `*StatusError`s. All four are also on `Persistent`; none is on `Client`.
 - **`Conn.Preference`, `SetPreference`, `DefaultProfile` and `SetDefaultProfile`.** Read and set iTerm2's global preferences (values as JSON) and its default profile. Bad JSON, an illegal value and an unknown profile GUID are `*StatusError`s, and an answer of the wrong shape is an `*APIError`. All four are also on `Persistent`; none is on `Client`.
 - **`Session.Selection` and `SetSelection`.** Read what a session has selected, and select regions: cell ranges with an optional column window, a selection mode and the `connected` flag, mirroring `api.proto`. `INVALID_SESSION` and `INVALID_RANGE` are `*StatusError`s. Before, both took a hand-built `SelectionRequest` through `Conn.Do`.

@@ -92,6 +92,10 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 `conn.InvokeFunction(ctx, iterm2.InSession(id), invocation, timeout)` calls an iTerm2 function in a session, tab, window or the app (`InSession`, `InTab`, `InWindow`, `InApp`, or `OnMethod` for a method receiver) and returns its result as the JSON iTerm2 sent. A zero timeout lets iTerm2 choose. An error from iTerm2, a timeout among them, is an `*InvocationError` with iTerm2's status name and its reason text. `api.proto` does not define the invocation syntax beyond listing some methods, and none has been run against a real iTerm2.
 
+## Screenshots
+
+`session.Screenshot(ctx)` returns a PNG of the session's current screen, as `api.proto` describes it, for the whole screen as drawn rather than the text `ScreenText` gives.
+
 ## Broadcast domains
 
 `conn.BroadcastDomains(ctx)` returns the session ids of each broadcast domain, the groups of sessions that receive each other's input, and `conn.SetBroadcastDomains(ctx, domains)` sets them. A session in two domains is a `StatusError` with status `BROADCAST_DOMAINS_NOT_DISJOINT`, sessions in different windows `SESSIONS_NOT_IN_SAME_WINDOW`, an unknown session `SESSION_NOT_FOUND`. `api.proto` does not say whether setting replaces the existing domains or adds to them, or what an empty list does; the list is sent as it is.

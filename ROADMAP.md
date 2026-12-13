@@ -60,7 +60,7 @@ the fake assumes.
 
 ## 4. Typed wrappers for the requests `Conn.Do` currently carries
 
-**Done, against the fake only (a real iTerm2 is entry 1):** `Session.Restart`, `Inject`, `Session.PromptIDs`, `ReorderTabs`, `ColorPresets`, `ColorPreset`, `InvokeFunction`, `BroadcastDomains`, `SetBroadcastDomains`, profiles (`ListProfiles`, `Session.ProfileProperties`,
+**Done, against the fake only (a real iTerm2 is entry 1):** `Session.Restart`, `Inject`, `Session.PromptIDs`, `ReorderTabs`, `ColorPresets`, `ColorPreset`, `InvokeFunction`, `BroadcastDomains`, `SetBroadcastDomains`, `Session.Screenshot`, profiles (`ListProfiles`, `Session.ProfileProperties`,
 `SetProfileProperties`), prompts (`Session.Prompt`), transactions (`Transaction`), main-menu items (`SelectMenuItem`,
 `MenuItemState`), saved arrangements, screen text (`ScreenText`, `TrailingText`; styles and cell offsets are not typed),
 session notes, and every server-originated RPC role (`RegisterRPC`, `RegisterTitleProvider`,
@@ -70,7 +70,7 @@ HTML).
 **Still reached only through `Conn.Do`.** Found on 2026-12-13 by taking each request in `ClientOriginatedMessage` and
 searching the Go sources for it: `FocusRequest`, `SetTabLayoutRequest`,
 `TmuxRequest`, `PreferencesRequest`,
-`SelectionRequest`, `StatusBarComponentRequest` and `ScreenshotRequest`. The search is by name, so a request typed under another name would show here wrongly; check before
+`SelectionRequest` and `StatusBarComponentRequest`. The search is by name, so a request typed under another name would show here wrongly; check before
 building. Take one at a time, each with its own tests.
 
 New methods go on `Conn` and `Persistent` but not on the `Client` interface: adding a method to an

@@ -84,6 +84,10 @@ of its buffer, scrollback included:
 
 Both return plain text. For styles or the cell each character sits in, send the request yourself.
 
+## Transactions
+
+`conn.Transaction(ctx, fn)` begins a transaction, runs `fn`, and ends it, also when `fn` fails, panics or the context is cancelled. `api.proto` says iTerm2's main loop does not advance while one is open, which freezes time, and to keep transactions short, so do not wait in `fn`. If a transaction is already open, the call returns a `StatusError` with status `ALREADY_IN_TRANSACTION` and `fn` does not run. What a reconnect does to an open transaction is not documented.
+
 ## The main menu
 
 `conn.SelectMenuItem(ctx, id)` chooses an item of iTerm2's main menu as if it were clicked, and `conn.MenuItemState(ctx, id)` says whether it is checked and enabled without choosing it. The identifier is the one iTerm2 gives the item; this package does not list them and none has been checked against a real iTerm2. A disabled item is a `StatusError` with status `DISABLED`, and an unknown identifier one with `BAD_IDENTIFIER`.

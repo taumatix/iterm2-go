@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **`StatusBarComponent.Icons` and `HTML`.** The last parts of a status-bar component: images with a scale each, and the HTML format in place of plain text. An icon without data or a positive scale is refused before anything is sent. `api.proto` does not say which image formats iTerm2 reads or which HTML it draws, so neither is checked.
 - **`StatusBarComponent.Knobs`.** The settings iTerm2 draws for a status-bar component: a check box, a text field, a positive number or a colour, each with a key, a label, an optional placeholder and an optional default (encoded as JSON). A knob without a key or with an unknown type is refused before anything is sent. How a chosen value reaches the handler is not in `api.proto` and not covered here.
 - **`RegisterStatusBarComponent`.** Registers an RPC in iTerm2's status-bar role, with a short and a detailed description, an exemplar, an update cadence and an identifier, on a `Conn` and, registered again after every reconnect, on a `Persistent`. Knobs, icons and HTML output are not typed yet. `UpdateCadence` is sent as seconds, which `api.proto` does not state.
 - **`Session.Prompt`.** Describes a shell prompt of a session: its command, working directory, state (editing, running or finished), exit status when iTerm2 gives one, and id; ask for an earlier prompt by that id. The cell ranges are on `Prompt.Raw`. `PROMPT_UNAVAILABLE` is a `*StatusError`. Before, it took a hand-built `GetPromptRequest` through `Conn.Do`.

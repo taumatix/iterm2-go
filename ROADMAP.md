@@ -60,30 +60,29 @@ the fake assumes.
 
 ## 4. Typed wrappers for the requests `Conn.Do` currently carries
 
-Reachable today but unergonomic: the rest of status-bar components, below. Prompts are typed
-(`Session.Prompt`, against the fake only); transactions are typed (`Transaction`, against the fake only); main menu items are typed (`SelectMenuItem`, `MenuItemState`, against the fake only); saved
-arrangements are typed (`Arrangements`, `SaveArrangement`, `RestoreArrangement`, against the
-fake only); profiles are typed (`ListProfiles`, `Session.ProfileProperties`, `SetProfileProperties` on a
-session and by GUID, against the fake only); screen text is typed (`Session.ScreenText`, `TrailingText`, against the fake
-only); styles and cell offsets are not. (`RegisterToolRequest` became
-`RegisterTool` in v0.6.0.)
+**Done, against the fake only (a real iTerm2 is entry 1):** profiles (`ListProfiles`, `Session.ProfileProperties`,
+`SetProfileProperties`), prompts (`Session.Prompt`), transactions (`Transaction`), main-menu items (`SelectMenuItem`,
+`MenuItemState`), saved arrangements, screen text (`ScreenText`, `TrailingText`; styles and cell offsets are not typed),
+session notes, and every server-originated RPC role (`RegisterRPC`, `RegisterTitleProvider`,
+`RegisterContextMenuItem`, `RegisterStatusBarComponent` with descriptions, exemplar, cadence, identifier, knobs, icons and
+HTML).
+
+**Still reached only through `Conn.Do`.** Found on 2026-12-13 by taking each request in `ClientOriginatedMessage` and
+searching the Go sources for it: `InjectRequest`, `FocusRequest`, `RestartSessionRequest`, `SetTabLayoutRequest`,
+`ReorderTabsRequest`, `GetBroadcastDomainsRequest` and `SetBroadcastDomainsRequest`, `TmuxRequest`, `PreferencesRequest`,
+`ColorPresetRequest`, `SelectionRequest`, `StatusBarComponentRequest`, `InvokeFunctionRequest`, `ListPromptsRequest` and
+`ScreenshotRequest`. The search is by name, so a request typed under another name would show here wrongly; check before
+building. Take one at a time, each with its own tests.
 
 New methods go on `Conn` and `Persistent` but not on the `Client` interface: adding a method to an
 exported interface breaks anyone who implements it. Whether `Client` should grow at a major
 version, or be complemented by smaller interfaces, is open.
 
-Session notes are typed (`Session.Note`, `SetNote`), against the fake only: whether a real iTerm2
-accepts a partial object for `"session_note"`, as `api.proto` says, is for entry 1's real run. Other
-session properties go through the same two requests and could take the same shape.
-
-Worth doing one at a time, each with its own tests, rather than as a sweep. Server-originated RPC
-is typed for the generic role (v0.7.0), session titles (`RegisterTitleProvider`, v0.8.0) and
-context-menu items (`RegisterContextMenuItem`, v0.9.0). `STATUS_BAR_COMPONENT` is typed in part
-(`RegisterStatusBarComponent`, against the fake only): descriptions, exemplar, update cadence, identifier and knobs. What
-is left is icons and a plain-text or HTML format. How a knob's chosen value reaches the handler is not in `api.proto`;
-that, and whether the handler's arguments carry it, is for entry 1's real run. `UpdateCadence` is sent as seconds, a unit `api.proto` does not name.
-Whether iTerm2 really matches a call on name plus argument names, and calls with every default
-filled, is for entry 1's real run.
+What `api.proto` leaves unsaid, for entry 1's real run: whether a real iTerm2 accepts a partial object for
+`"session_note"`; how a status-bar knob's chosen value reaches the handler, and the unit of `UpdateCadence` (sent as
+seconds); what image formats a status-bar icon may use; whether a save over an existing arrangement name replaces it;
+what the menu-item identifiers are; what a reconnect does to an open transaction; and whether iTerm2 matches an RPC
+call on name plus argument names, with every default filled.
 
 ## 5. Track protocol additions rather than noticing them
 

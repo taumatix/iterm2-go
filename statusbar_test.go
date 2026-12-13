@@ -171,3 +171,47 @@ func TestStatusBarKnobsNeedAKeyAndAKnownType(t *testing.T) {
 	}
 	assert.Empty(t, host.registered(), "nothing was sent")
 }
+
+func TestStatusBarIconsAndHTMLFormatAreSent(t *testing.T) {
+	host := newRPCHost()
+	conn := connect(t, startFake(t, host.option()))
+	c := gitBranch
+	c.Icons = []iterm2.StatusBarIcon{{Data: []byte{1, 2, 3}, Scale: 1}, {Data: []byte{4, 5}, Scale: 2}}
+	c.HTML = true
+
+	reg, err := conn.RegisterStatusBarComponent(testContext(t), c)
+	require.NoError(t, err)
+	defer reg.Unregister(testContext(t))
+
+	attrs := host.registered()[0].GetStatusBarComponentAttributes()
+	require.Len(t, attrs.GetIcons(), 2)
+	assert.Equal(t, []byte{1, 2, 3}, attrs.GetIcons()[0].GetData())
+	assert.InDelta(t, 1.0, attrs.GetIcons()[0].GetScale(), 0.001)
+	assert.InDelta(t, 2.0, attrs.GetIcons()[1].GetScale(), 0.001)
+	assert.Equal(t, apipb.RPCRegistrationRequest_StatusBarComponentAttributes_HTML, attrs.GetFormat())
+}
+
+func TestStatusBarWithoutIconsOrHTMLSendsNeither(t *testing.T) {
+	host := newRPCHost()
+	conn := connect(t, startFake(t, host.option()))
+
+	reg, err := conn.RegisterStatusBarComponent(testContext(t), gitBranch)
+	require.NoError(t, err)
+	defer reg.Unregister(testContext(t))
+
+	attrs := host.registered()[0].GetStatusBarComponentAttributes()
+	assert.Empty(t, attrs.GetIcons())
+	assert.Nil(t, attrs.Format, "plain text is iTerm2's default, so nothing is sent")
+}
+
+func TestStatusBarIconsNeedDataAndAPositiveScale(t *testing.T) {
+	host := newRPCHost()
+	conn := connect(t, startFake(t, host.option()))
+	for _, icon := range []iterm2.StatusBarIcon{{Scale: 1}, {Data: []byte{1}}, {Data: []byte{1}, Scale: -1}} {
+		c := gitBranch
+		c.Icons = []iterm2.StatusBarIcon{icon}
+		_, err := conn.RegisterStatusBarComponent(testContext(t), c)
+		assert.Error(t, err, "%+v", icon)
+	}
+	assert.Empty(t, host.registered(), "nothing was sent")
+}

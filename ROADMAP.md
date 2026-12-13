@@ -60,7 +60,7 @@ the fake assumes.
 
 ## 4. Typed wrappers for the requests `Conn.Do` currently carries
 
-Reachable today but unergonomic: server-originated RPC (status-bar components, below). Prompts are typed
+Reachable today but unergonomic: the rest of status-bar components, below. Prompts are typed
 (`Session.Prompt`, against the fake only); transactions are typed (`Transaction`, against the fake only); main menu items are typed (`SelectMenuItem`, `MenuItemState`, against the fake only); saved
 arrangements are typed (`Arrangements`, `SaveArrangement`, `RestoreArrangement`, against the
 fake only); profiles are typed (`ListProfiles`, `Session.ProfileProperties`, `SetProfileProperties` on a
@@ -78,10 +78,10 @@ session properties go through the same two requests and could take the same shap
 
 Worth doing one at a time, each with its own tests, rather than as a sweep. Server-originated RPC
 is typed for the generic role (v0.7.0), session titles (`RegisterTitleProvider`, v0.8.0) and
-context-menu items (`RegisterContextMenuItem`, v0.9.0). `STATUS_BAR_COMPONENT` remains, the most
-visible and the largest: descriptions, knobs (a settings UI iTerm2 draws from their types), an
-exemplar, an update cadence, icons and a plain-text or HTML format. Split it before building:
-the component with descriptions and cadence first, knobs second, icons and HTML last.
+context-menu items (`RegisterContextMenuItem`, v0.9.0). `STATUS_BAR_COMPONENT` is typed in part
+(`RegisterStatusBarComponent`, against the fake only): descriptions, exemplar, update cadence and identifier. What is
+left is knobs (a settings UI iTerm2 draws from their types), icons and a plain-text or HTML format: knobs next, icons
+and HTML last. `UpdateCadence` is sent as seconds, a unit `api.proto` does not name.
 Whether iTerm2 really matches a call on name plus argument names, and calls with every default
 filled, is for entry 1's real run.
 

@@ -246,3 +246,15 @@ func (p *Persistent) SelectMenuItem(ctx context.Context, identifier string) erro
 func (p *Persistent) MenuItemState(ctx context.Context, identifier string) (MenuItemState, error) {
 	return api{p}.MenuItemState(ctx, identifier)
 }
+
+// Transaction runs fn between beginning and ending a transaction, which freezes iTerm2's main loop for the
+// duration.
+func (c *Conn) Transaction(ctx context.Context, fn func(context.Context) error) error {
+	return api{c}.Transaction(ctx, fn)
+}
+
+// Transaction is [Conn.Transaction] on whichever connection is current. What a reconnect does to an open
+// transaction is not documented, so do not rely on one surviving it.
+func (p *Persistent) Transaction(ctx context.Context, fn func(context.Context) error) error {
+	return api{p}.Transaction(ctx, fn)
+}

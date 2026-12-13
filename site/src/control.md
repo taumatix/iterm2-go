@@ -92,6 +92,10 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 `conn.InvokeFunction(ctx, iterm2.InSession(id), invocation, timeout)` calls an iTerm2 function in a session, tab, window or the app (`InSession`, `InTab`, `InWindow`, `InApp`, or `OnMethod` for a method receiver) and returns its result as the JSON iTerm2 sent. A zero timeout lets iTerm2 choose. An error from iTerm2, a timeout among them, is an `*InvocationError` with iTerm2's status name and its reason text. `api.proto` does not define the invocation syntax beyond listing some methods, and none has been run against a real iTerm2.
 
+## Status-bar popovers
+
+`session.OpenStatusBarPopover(ctx, identifier, html, width, height)` opens a popover from a status-bar component in the session, showing `html` in a content area of that many points. An unknown component is a `StatusError` with status `INVALID_IDENTIFIER`. `api.proto` does not say whether the component must have been registered by this connection or which HTML iTerm2 draws, and neither has been run against a real iTerm2.
+
 ## tmux integration
 
 `conn.TmuxConnections(ctx)` lists iTerm2's tmux integration connections and the session that owns each. `conn.TmuxCommand(ctx, connectionID, command)` sends a tmux command and returns its output; `api.proto` says no output means an error occurred, and that comes back as an `APIError`. `conn.SetTmuxWindowVisible(ctx, connectionID, windowID, visible)` shows or hides a window, and `conn.CreateTmuxWindow(ctx, connectionID, affinity)` creates one and returns the id of its tab; `affinity` is the proto's own field, which it does not explain. An unknown connection or window is a `StatusError` with status `INVALID_CONNECTION_ID` or `INVALID_WINDOW_ID`.

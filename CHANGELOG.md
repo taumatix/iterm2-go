@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **`Conn.InvokeFunction`.** Calls an iTerm2 function, in a session, tab, window or app scope or on a method receiver, and returns its JSON result. An error from iTerm2 is an `*InvocationError` with its status and reason. A timeout of zero lets iTerm2 choose. Also on `Persistent`; not on `Client`. `api.proto` does not define the invocation syntax, so nothing here checks it.
 - **`Conn.ReorderTabs`, `ColorPresets` and `ColorPreset`.** Set the order of tabs in windows, list iTerm2's colour presets, and read one preset's colours. A duplicate tab, an unknown window or an unknown tab, and a missing preset, are `*StatusError`s. All three are also on `Persistent`; none is on `Client`.
 - **`Session.PromptIDs`.** Lists the ids of a session's prompts, oldest first, which `Session.Prompt` takes to describe one; two ids bound the list. `SESSION_NOT_FOUND` is a `*StatusError`.
 - **`Session.Restart`, `Conn.Inject` and `Session.Inject`.** Restart a session's command (only if it has exited, when asked), and write bytes into terminals as though the running program had produced them. `Inject` takes several sessions and names the ones iTerm2 could not find; `api.proto` does not say whether the others were written to. `Conn.Inject` is also on `Persistent`; neither is on `Client`.

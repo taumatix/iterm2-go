@@ -308,3 +308,23 @@ func (c *Conn) InvokeFunction(ctx context.Context, in InvokeContext, invocation 
 func (p *Persistent) InvokeFunction(ctx context.Context, in InvokeContext, invocation string, timeout time.Duration) (json.RawMessage, error) {
 	return api{p}.InvokeFunction(ctx, in, invocation, timeout)
 }
+
+// BroadcastDomains returns the sessions of each broadcast domain.
+func (c *Conn) BroadcastDomains(ctx context.Context) ([][]string, error) {
+	return api{c}.BroadcastDomains(ctx)
+}
+
+// SetBroadcastDomains sets the broadcast domains. See [Conn.BroadcastDomains] for reading them.
+func (c *Conn) SetBroadcastDomains(ctx context.Context, domains [][]string) error {
+	return api{c}.SetBroadcastDomains(ctx, domains)
+}
+
+// BroadcastDomains is [Conn.BroadcastDomains] on whichever connection is current.
+func (p *Persistent) BroadcastDomains(ctx context.Context) ([][]string, error) {
+	return api{p}.BroadcastDomains(ctx)
+}
+
+// SetBroadcastDomains is [Conn.SetBroadcastDomains] on whichever connection is current.
+func (p *Persistent) SetBroadcastDomains(ctx context.Context, domains [][]string) error {
+	return api{p}.SetBroadcastDomains(ctx, domains)
+}

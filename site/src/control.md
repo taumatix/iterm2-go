@@ -92,6 +92,10 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 `conn.InvokeFunction(ctx, iterm2.InSession(id), invocation, timeout)` calls an iTerm2 function in a session, tab, window or the app (`InSession`, `InTab`, `InWindow`, `InApp`, or `OnMethod` for a method receiver) and returns its result as the JSON iTerm2 sent. A zero timeout lets iTerm2 choose. An error from iTerm2, a timeout among them, is an `*InvocationError` with iTerm2's status name and its reason text. `api.proto` does not define the invocation syntax beyond listing some methods, and none has been run against a real iTerm2.
 
+## Selection
+
+`session.Selection(ctx)` returns what a session has selected as a list of `SubSelection`s, and `session.SetSelection(ctx, selection)` selects regions. A `SubSelection` has the `Range` of cells (`Coord`s with `Y` 0 for the first line), an optional `Columns` window, a `Mode` (`SelectionCharacter`, `SelectionWord`, `SelectionLine`, `SelectionSmart`, `SelectionBox`, `SelectionWholeLine`) and `Connected`, which `api.proto` does not explain. An unknown session is a `StatusError` with status `INVALID_SESSION` and a range iTerm2 rejects `INVALID_RANGE`.
+
 ## Screenshots
 
 `session.Screenshot(ctx)` returns a PNG of the session's current screen, as `api.proto` describes it, for the whole screen as drawn rather than the text `ScreenText` gives.

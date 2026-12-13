@@ -258,3 +258,14 @@ func (c *Conn) Transaction(ctx context.Context, fn func(context.Context) error) 
 func (p *Persistent) Transaction(ctx context.Context, fn func(context.Context) error) error {
 	return api{p}.Transaction(ctx, fn)
 }
+
+// Inject writes data into the sessions' terminals as though the running program had produced it. A session
+// iTerm2 cannot find is named in the error; api.proto does not say whether the others were written to.
+func (c *Conn) Inject(ctx context.Context, data []byte, sessionIDs ...string) error {
+	return api{c}.Inject(ctx, data, sessionIDs...)
+}
+
+// Inject is [Conn.Inject] on whichever connection is current.
+func (p *Persistent) Inject(ctx context.Context, data []byte, sessionIDs ...string) error {
+	return api{p}.Inject(ctx, data, sessionIDs...)
+}

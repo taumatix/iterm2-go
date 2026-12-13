@@ -84,6 +84,10 @@ of its buffer, scrollback included:
 
 Both return plain text. For styles or the cell each character sits in, send the request yourself.
 
+## Shell prompts
+
+`session.Prompt(ctx, "")` describes the session's last shell prompt: its command, working directory, whether the command is `PromptEditing`, `PromptRunning` or `PromptFinished`, the exit status once it has finished, and iTerm2's id for the prompt, which `session.Prompt(ctx, id)` takes to ask for that prompt later. The cell ranges of the prompt, command and output are on `Prompt.Raw`. `api.proto` says iTerm2 gives this "if possible"; when it cannot, the error is a `StatusError` with status `PROMPT_UNAVAILABLE`.
+
 ## Transactions
 
 `conn.Transaction(ctx, fn)` begins a transaction, runs `fn`, and ends it, also when `fn` fails, panics or the context is cancelled. `api.proto` says iTerm2's main loop does not advance while one is open, which freezes time, and to keep transactions short, so do not wait in `fn`. If a transaction is already open, the call returns a `StatusError` with status `ALREADY_IN_TRANSACTION` and `fn` does not run. What a reconnect does to an open transaction is not documented.

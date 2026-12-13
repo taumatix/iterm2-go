@@ -92,6 +92,10 @@ Both return plain text. For styles or the cell each character sits in, send the 
 
 `conn.InvokeFunction(ctx, iterm2.InSession(id), invocation, timeout)` calls an iTerm2 function in a session, tab, window or the app (`InSession`, `InTab`, `InWindow`, `InApp`, or `OnMethod` for a method receiver) and returns its result as the JSON iTerm2 sent. A zero timeout lets iTerm2 choose. An error from iTerm2, a timeout among them, is an `*InvocationError` with iTerm2's status name and its reason text. `api.proto` does not define the invocation syntax beyond listing some methods, and none has been run against a real iTerm2.
 
+## Preferences
+
+`conn.Preference(ctx, key)` reads one of iTerm2's global preferences as JSON, and says whether a value is assigned; `conn.SetPreference(ctx, key, value)` sets one, encoding `value` as JSON. A value iTerm2 rejects is a `StatusError` with status `BAD_JSON` or `INVALID_VALUE`. `conn.DefaultProfile(ctx)` and `conn.SetDefaultProfile(ctx, guid)` read and change the default profile; an unknown GUID is `BAD_GUID`. The keys are iTerm2's own and this package does not list them.
+
 ## Selection
 
 `session.Selection(ctx)` returns what a session has selected as a list of `SubSelection`s, and `session.SetSelection(ctx, selection)` selects regions. A `SubSelection` has the `Range` of cells (`Coord`s with `Y` 0 for the first line), an optional `Columns` window, a `Mode` (`SelectionCharacter`, `SelectionWord`, `SelectionLine`, `SelectionSmart`, `SelectionBox`, `SelectionWholeLine`) and `Connected`, which `api.proto` does not explain. An unknown session is a `StatusError` with status `INVALID_SESSION` and a range iTerm2 rejects `INVALID_RANGE`.

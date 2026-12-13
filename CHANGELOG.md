@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **`Conn.Preference`, `SetPreference`, `DefaultProfile` and `SetDefaultProfile`.** Read and set iTerm2's global preferences (values as JSON) and its default profile. Bad JSON, an illegal value and an unknown profile GUID are `*StatusError`s, and an answer of the wrong shape is an `*APIError`. All four are also on `Persistent`; none is on `Client`.
 - **`Session.Selection` and `SetSelection`.** Read what a session has selected, and select regions: cell ranges with an optional column window, a selection mode and the `connected` flag, mirroring `api.proto`. `INVALID_SESSION` and `INVALID_RANGE` are `*StatusError`s. Before, both took a hand-built `SelectionRequest` through `Conn.Do`.
 - **`Session.Screenshot`.** A PNG of the session's current screen. A failure iTerm2 reports is a `*StatusError`; an OK answer with no image is an `*APIError`. Before, it took a hand-built `ScreenshotRequest` through `Conn.Do`.
 - **`Conn.BroadcastDomains` and `SetBroadcastDomains`.** Read the groups of sessions that receive each other's input, and set them. Overlapping domains, sessions in different windows and unknown sessions are `*StatusError`s. `api.proto` does not say whether setting replaces or adds, so the list is sent as given. Both are also on `Persistent`; neither is on `Client`.

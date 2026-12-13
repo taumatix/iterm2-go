@@ -328,3 +328,41 @@ func (p *Persistent) BroadcastDomains(ctx context.Context) ([][]string, error) {
 func (p *Persistent) SetBroadcastDomains(ctx context.Context, domains [][]string) error {
 	return api{p}.SetBroadcastDomains(ctx, domains)
 }
+
+// Preference reads one of iTerm2's global preferences as JSON; ok is false when none is assigned.
+func (c *Conn) Preference(ctx context.Context, key string) (json.RawMessage, bool, error) {
+	return api{c}.Preference(ctx, key)
+}
+
+// SetPreference sets one of iTerm2's global preferences; value is encoded as JSON.
+func (c *Conn) SetPreference(ctx context.Context, key string, value any) error {
+	return api{c}.SetPreference(ctx, key, value)
+}
+
+// DefaultProfile returns the GUID of iTerm2's default profile.
+func (c *Conn) DefaultProfile(ctx context.Context) (string, error) { return api{c}.DefaultProfile(ctx) }
+
+// SetDefaultProfile makes the profile with this GUID the default.
+func (c *Conn) SetDefaultProfile(ctx context.Context, guid string) error {
+	return api{c}.SetDefaultProfile(ctx, guid)
+}
+
+// Preference is [Conn.Preference] on whichever connection is current.
+func (p *Persistent) Preference(ctx context.Context, key string) (json.RawMessage, bool, error) {
+	return api{p}.Preference(ctx, key)
+}
+
+// SetPreference is [Conn.SetPreference] on whichever connection is current.
+func (p *Persistent) SetPreference(ctx context.Context, key string, value any) error {
+	return api{p}.SetPreference(ctx, key, value)
+}
+
+// DefaultProfile is [Conn.DefaultProfile] on whichever connection is current.
+func (p *Persistent) DefaultProfile(ctx context.Context) (string, error) {
+	return api{p}.DefaultProfile(ctx)
+}
+
+// SetDefaultProfile is [Conn.SetDefaultProfile] on whichever connection is current.
+func (p *Persistent) SetDefaultProfile(ctx context.Context, guid string) error {
+	return api{p}.SetDefaultProfile(ctx, guid)
+}

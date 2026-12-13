@@ -68,8 +68,18 @@ session notes, and every server-originated RPC role (`RegisterRPC`, `RegisterTit
 HTML).
 
 **Still reached only through `Conn.Do`.** Found on 2026-12-13 by taking each request in `ClientOriginatedMessage` and
-searching the Go sources for it: only `SetTabLayoutRequest` is left. The search is by name, so a request typed under another name would show here wrongly; check before
-building. Take one at a time, each with its own tests.
+searching the Go sources for it: only `SetTabLayoutRequest` is left. The search is by name, so a request typed under another
+name would show here wrongly; check before building.
+
+`SetTabLayoutRequest` is not a thin wrapper, which is why it is last. `api.proto` says the tree it carries "must exactly match
+the actual tree structure, including the `vertical` setting. Only the grid_sizes may change", and that they "must still add up
+to the same value in every dimension". `SplitNode` keeps the tree's shape and each pane's `Session` (which holds its
+`GridSize`), but not the raw message, so a call has to read the tab again and send that tree back with the changed sizes. A
+shape worth trying: `Tab.SetPaneSizes(ctx, map[sessionID]Size)`, which reads the tab, replaces those panes' grid sizes and
+sends the result, and returns the `WRONG_TREE` status (the tab changed between the read and the write) for the caller to
+retry. Not established from the proto: how a split's own size is derived from its children's, which a write must get right to
+avoid `INVALID_SIZE`, and what iTerm2 does with a tree that carries sizes for only some panes. Both need entry 1's real run, so
+this waits for it.
 
 New methods go on `Conn` and `Persistent` but not on the `Client` interface: adding a method to an
 exported interface breaks anyone who implements it. Whether `Client` should grow at a major

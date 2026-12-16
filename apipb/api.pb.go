@@ -681,6 +681,8 @@ const (
 	StatusBarComponentResponse_SESSION_NOT_FOUND  StatusBarComponentResponse_Status = 1
 	StatusBarComponentResponse_REQUEST_MALFORMED  StatusBarComponentResponse_Status = 2
 	StatusBarComponentResponse_INVALID_IDENTIFIER StatusBarComponentResponse_Status = 3
+	// The component is not on screen (hidden by the layout, in an unselected tab, or in a buried session).
+	StatusBarComponentResponse_NOT_VISIBLE StatusBarComponentResponse_Status = 4
 )
 
 // Enum value maps for StatusBarComponentResponse_Status.
@@ -690,12 +692,14 @@ var (
 		1: "SESSION_NOT_FOUND",
 		2: "REQUEST_MALFORMED",
 		3: "INVALID_IDENTIFIER",
+		4: "NOT_VISIBLE",
 	}
 	StatusBarComponentResponse_Status_value = map[string]int32{
 		"OK":                 0,
 		"SESSION_NOT_FOUND":  1,
 		"REQUEST_MALFORMED":  2,
 		"INVALID_IDENTIFIER": 3,
+		"NOT_VISIBLE":        4,
 	}
 )
 
@@ -15485,14 +15489,15 @@ const file_api_proto_rawDesc = "" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x12\n" +
 	"\x04html\x18\x02 \x01(\tR\x04html\x12 \n" +
 	"\x04size\x18\x03 \x01(\v2\f.iterm2.SizeR\x04sizeB\t\n" +
-	"\arequest\"\xb7\x01\n" +
+	"\arequest\"\xc8\x01\n" +
 	"\x1aStatusBarComponentResponse\x12A\n" +
-	"\x06status\x18\x01 \x01(\x0e2).iterm2.StatusBarComponentResponse.StatusR\x06status\"V\n" +
+	"\x06status\x18\x01 \x01(\x0e2).iterm2.StatusBarComponentResponse.StatusR\x06status\"g\n" +
 	"\x06Status\x12\x06\n" +
 	"\x02OK\x10\x00\x12\x15\n" +
 	"\x11SESSION_NOT_FOUND\x10\x01\x12\x15\n" +
 	"\x11REQUEST_MALFORMED\x10\x02\x12\x16\n" +
-	"\x12INVALID_IDENTIFIER\x10\x03\"r\n" +
+	"\x12INVALID_IDENTIFIER\x10\x03\x12\x0f\n" +
+	"\vNOT_VISIBLE\x10\x04\"r\n" +
 	"\x12WindowedCoordRange\x123\n" +
 	"\vcoord_range\x18\x01 \x01(\v2\x12.iterm2.CoordRangeR\n" +
 	"coordRange\x12'\n" +

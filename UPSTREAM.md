@@ -17,7 +17,7 @@ without CI noticing.
   sha: eb1658e3c72c380ccc4a3fc30a6056d73d9c26b5
   sha256: 0720ee384709e9c641f412320295f9243841e62b0af9cf3f83d9282a0133a77e
   upstream_date: 2026-12-03
-  checked: 2026-12-14
+  checked: 2026-12-16
   note: >-
     the protocol definition. Copied verbatim from this commit on 2026-12-11.
     Carries protocol 1.24: floating panes (1.21), context-menu submenus and

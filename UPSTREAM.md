@@ -14,12 +14,14 @@ without CI noticing.
   kind: github-file
   repo: gnachman/iTerm2
   path: proto/api.proto
-  sha: eb1658e3c72c380ccc4a3fc30a6056d73d9c26b5
-  sha256: 0720ee384709e9c641f412320295f9243841e62b0af9cf3f83d9282a0133a77e
-  upstream_date: 2026-12-03
+  sha: e1adbdf8d303926e15d523dc828aa47f36a38648
+  sha256: 27bcda02719d358d24e5472f5d48529d2ae604e548f6e8d8faee0bbeea86060e
+  upstream_date: 2026-12-16
   checked: 2026-12-16
   note: >-
-    the protocol definition. Copied verbatim from this commit on 2026-12-11.
+    the protocol definition. Copied verbatim from this commit on 2026-12-16 (first copied 2026-12-11).
+    The only change since eb1658e3 (2026-12-03) is a new `StatusBarComponentResponse.Status` value,
+    `NOT_VISIBLE = 4`.
     Carries protocol 1.24: floating panes (1.21), context-menu submenus and
     visible_when (1.23), parent tab groups (1.24), and profile_guid on
     CreateTabRequest and SplitPaneRequest. Nothing in this repo may edit the

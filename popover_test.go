@@ -45,6 +45,20 @@ func TestOpenStatusBarPopoverReportsItsStatus(t *testing.T) {
 	assert.Equal(t, "Session.OpenStatusBarPopover", se.Op)
 }
 
+// A component that is not on screen is answered with NOT_VISIBLE, a status api.proto gained on
+// 2026-12-16; the error names it rather than printing its number.
+func TestOpenStatusBarPopoverNamesNotVisible(t *testing.T) {
+	rec := newRecorder2(statusBarReply(apipb.StatusBarComponentResponse_NOT_VISIBLE))
+	conn := connect(t, startFake(t, rec.option()))
+
+	err := mustSessions(t, conn).Session("s-1").OpenStatusBarPopover(testContext(t), "id", "<p/>", 10, 10)
+
+	var se *iterm2.StatusError
+	require.True(t, errors.As(err, &se), "got %v", err)
+	assert.Equal(t, "NOT_VISIBLE", se.Status)
+	assert.Equal(t, int32(4), se.Code)
+}
+
 func TestOpenStatusBarPopoverNeedsAnIdentifierHTMLAndASize(t *testing.T) {
 	rec := newRecorder2(statusBarReply(apipb.StatusBarComponentResponse_OK))
 	conn := connect(t, startFake(t, rec.option()))

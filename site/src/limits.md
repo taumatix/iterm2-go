@@ -26,15 +26,19 @@ ITERM2_LIVE=1 go test -run TestLive -v ./...
 
 ## Known gaps
 
-- Every variable subscription on a connection receives every variable change (fixed on the main
-  branch, not yet released). [Check the identifier and name](/events/#watch-a-variable).
-- A `Subscribe` with `iterm2.SessionActive` delivers nothing (the main branch refuses it with an error instead, not yet released).
 - On a `Persistent`, if iTerm2 refuses to register a function, title or menu item again after a
   restart, it stops answering. After 0.10.0 the registration's `Done` closes and `Err` says why; before,
   there was no error to read.
 - No typed methods for screen styles. Use [`Conn.Do`](/control/#anything-else-in-the-api).
 - `api.proto` does not say how a status-bar knob's value reaches the handler, which image formats an icon may use, or the unit of the update cadence, so none is checked here.
 - `SplitPane` works on one session; it cannot split a whole column of the split tree.
+
+## Fixed in v0.11.0
+
+If you are on v0.10.0 or earlier, these are still true for you:
+
+- Every variable subscription on a connection receives every variable change, not only its own. [Check the identifier and name](/events/#watch-a-variable).
+- A `Subscribe` with `iterm2.SessionActive` for a keystroke, screen, prompt, custom-escape or location subscription delivers nothing and says nothing. From v0.11.0 it returns an error.
 
 ## Floating panes before v0.10.0
 

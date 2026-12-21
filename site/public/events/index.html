@@ -104,7 +104,7 @@ for n := range sub.C() {
 }
 </code></pre>
 <p>The check inside the loop matters up to v0.10.0, where every variable subscription receives every
-variable's changes. The main branch delivers each only its own; that is not yet released.</p>
+variable's changes. From v0.11.0 each gets only its own.</p>
 <h2 id="keep-up">Keep up</h2>
 <p>A subscription buffers 64 notifications. When your consumer falls behind, further ones are dropped,
 so that a slow reader does not stall the rest of the connection. <code>sub.Dropped()</code> counts them and

@@ -22,7 +22,7 @@ accepted and delivered nothing.
 ```
 
 The check inside the loop matters up to v0.10.0, where every variable subscription receives every
-variable's changes. The main branch delivers each only its own; that is not yet released.
+variable's changes. From v0.11.0 each gets only its own.
 
 ## Keep up
 

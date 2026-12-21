@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-21
+
+No exported name was removed or changed (compared package by package against v0.10.0 with `apidiff`). One fix turns something silent into an error: `Subscribe` with `SessionActive` for a keystroke, screen, prompt, custom-escape or location subscription used to be accepted and never delivered; it now returns an error that says to pass a session id or `SessionAll`. Everything in this release was tested against a fake iTerm2 and not against a real one.
+
 ### Added
 
 - **`Conn.FocusState`.** Returns the `FocusChangedNotification`s that describe which application, window, tab and session have focus, the same values a focus subscription delivers. Also on `Persistent`; not on `Client`. Before, it took a hand-built `FocusRequest` through `Conn.Do`.

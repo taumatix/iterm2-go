@@ -18,7 +18,7 @@ Documentation: <https://iterm2-go.taumatix.dev>
 ## Install
 
 ```sh
-go get github.com/taumatix/iterm2-go@v0.10.0
+go get github.com/taumatix/iterm2-go@v0.11.0
 ```
 
 Requires Go 1.27.1 or newer, macOS, and iTerm2 with the API enabled in
